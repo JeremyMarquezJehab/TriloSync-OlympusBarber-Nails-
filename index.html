@@ -135,7 +135,7 @@ async function userTaken(u){
   if(RESERVED.includes(u))return true;
   const {data,error}=await sb.rpc("usuario_disponible",{nombre:u});
   if(error)throw error;
-  return !data;
+  return data === false;
 }
 const userRe=/^[A-Za-z0-9._]{4,20}$/;
 let tmr;
@@ -248,7 +248,7 @@ async function render(session){
   const meta=session.user.user_metadata||{};
   let nombre=meta.nombre||meta.display_name||meta.usuario||session.user.email,notif=null;
   try{
-    const {data}=await sb.from("perfiles").select("usuario,nombre,notificaciones").eq("id",session.user.id).maybeSingle();
+    const {data}=await sb.from("perfiles").select("*").eq("id",session.user.id).maybeSingle();
     if(data){nombre=data.nombre||data.usuario;notif=data.notificaciones}
   }catch(e){}
   $("wt").textContent="Hola, "+nombre;
