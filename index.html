@@ -74,31 +74,30 @@ button.go:hover{filter:brightness(1.08)}button.go:disabled{opacity:.55;cursor:wa
     <div class="hint" id="p2h"></div></div>
   <label class="chk"><input id="n" type="checkbox" checked> Quiero recibir notificaciones por correo sobre mis citas y promociones.</label>
   <button class="go" id="go" type="submit">Crear mi cuenta</button>
-  <div class="demo" id="demo"></div>
-</form>
+  </form>
 <section class="done" id="done" aria-live="polite">
   <h2>¡Cuenta creada!</h2>
   <p>Enviamos un correo de confirmación a <span class="mail" id="dm"></span>. Ábrelo para activar tus notificaciones.</p>
 </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
-// Cuando exista el servidor, pon aquí su URL. Debe aceptar:
-//  GET  {API}/usuarios/disponible?usuario=x   -> {disponible:true|false}
-//  POST {API}/usuarios  {usuario,correo,clave,notificaciones} -> 201 | 409 {campo:"usuario"|"correo"}
-const API = "";
+// 1) Pega aquí los datos de tu proyecto (Supabase > Project Settings > API).
+//    La clave "anon" es pública por diseño. NUNCA pongas la clave "service_role".
+const SUPABASE_URL = "https://lnmwowqvobbjwxdziwdk.supabase.co";
+const SUPABASE_KEY = "TU_CLAVE_ANON_PUBLICA";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const $ = id => document.getElementById(id);
 const RESERVED = ["admin","administrador","olympus","soporte","root"];
-let store = {users:[],emails:[]};
-try{const s=JSON.parse(localStorage.getItem("olympus-demo")||"null");if(s)store=s}catch(e){}
-const save=()=>{try{localStorage.setItem("olympus-demo",JSON.stringify(store))}catch(e){}};
-if(!API)$("demo").textContent="Modo de prueba: aún no hay servidor conectado; no se envían correos.";
-
 const say=(id,msg,cls)=>{const h=$(id);h.textContent=msg;h.className="hint "+(cls||"")};
 const mark=(el,bad)=>el.setAttribute("aria-invalid",bad?"true":"false");
 
 async function userTaken(u){
-  if(API){const r=await fetch(API+"/usuarios/disponible?usuario="+encodeURIComponent(u));return !(await r.json()).disponible}
-  return RESERVED.includes(u)||store.users.includes(u);
+  if(RESERVED.includes(u))return true;
+  const {data,error}=await sb.rpc("usuario_disponible",{nombre:u});
+  if(error)throw error;
+  return !data;
 }
 const userRe=/^[a-z0-9._]{4,20}$/;
 let tmr;
@@ -114,7 +113,6 @@ $("u").addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(()=>vUser(
 function vMail(){
   const el=$("e"),v=el.value.trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){mark(el,true);say("eh","Escribe un correo válido, como nombre@dominio.com.","bad");return false}
-  if(!API&&store.emails.includes(v)){mark(el,true);say("eh","Ese correo ya tiene una cuenta.","bad");return false}
   mark(el,false);say("eh","Aquí te enviaremos los avisos de tus citas.");return true;
 }
 function score(p){let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;return s}
@@ -135,22 +133,35 @@ $("p").addEventListener("input",()=>{vPass();$("p2").value&&vSame()});
 $("p2").addEventListener("input",vSame);
 $("eye").onclick=()=>{const h=$("p").type==="password";$("p").type=$("p2").type=h?"text":"password";$("eye").textContent=h?"Ocultar":"Mostrar";$("eye").setAttribute("aria-label",h?"Ocultar contraseña":"Mostrar contraseña")};
 
+const mailTaken=()=>{mark($("e"),true);say("eh","Ese correo ya tiene una cuenta.","bad")};
+const userTakenMsg=()=>{mark($("u"),true);say("uh","Ese usuario ya existe. Prueba con otro.","bad")};
+
 $("f").addEventListener("submit",async ev=>{
   ev.preventDefault();
   const [a,b,c,d]=[await vUser(true),vMail(),vPass(),vSame()];
   if(!(a&&b&&c&&d)){const first=document.querySelector("[aria-invalid=true]");first&&first.focus();return}
-  const body={usuario:$("u").value.trim().toLowerCase(),correo:$("e").value.trim().toLowerCase(),clave:$("p").value,notificaciones:$("n").checked};
+  const usuario=$("u").value.trim().toLowerCase(),correo=$("e").value.trim().toLowerCase();
   $("go").disabled=true;$("go").textContent="Creando cuenta…";
   try{
-    if(API){
-      const r=await fetch(API+"/usuarios",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-      if(r.status===409){const j=await r.json();if(j.campo==="correo"){mark($("e"),true);say("eh","Ese correo ya tiene una cuenta.","bad")}else{mark($("u"),true);say("uh","Ese usuario ya existe. Prueba con otro.","bad")}throw 0}
-      if(!r.ok)throw new Error();
-    }else{store.users.push(body.usuario);store.emails.push(body.correo);save()}
-    $("dm").textContent=body.correo;$("f").style.display="none";$("done").style.display="block";
-  }catch(e){if(e!==0)say("ph","No pudimos crear la cuenta. Intenta de nuevo en un momento.","bad")}
+    const {data,error}=await sb.auth.signUp({
+      email:correo,password:$("p").value,
+      options:{data:{usuario,notificaciones:$("n").checked},emailRedirectTo:location.origin+location.pathname}
+    });
+    if(error){
+      const m=(error.message||"").toLowerCase();
+      if(error.code==="user_already_exists"||m.includes("already"))mailTaken();
+      else if(m.includes("database error"))userTakenMsg();
+      else if(error.status===429||m.includes("rate limit"))say("ph","Hay demasiados intentos. Espera unos minutos e inténtalo otra vez.","bad");
+      else say("ph","No pudimos crear la cuenta. Intenta de nuevo en un momento.","bad");
+    }else if(data.user&&data.user.identities&&data.user.identities.length===0){
+      mailTaken(); // Supabase no avisa con error cuando el correo ya existe
+    }else{
+      $("dm").textContent=correo;$("f").style.display="none";$("done").style.display="block";
+    }
+  }catch(e){say("ph","No pudimos conectar con el servidor. Revisa tu internet.","bad")}
   $("go").disabled=false;$("go").textContent="Crear mi cuenta";
 });
 </script>
+
 </body>
 </html>
