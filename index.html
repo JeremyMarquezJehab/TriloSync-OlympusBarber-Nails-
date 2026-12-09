@@ -60,7 +60,7 @@ button.go:hover{filter:brightness(1.08)}button.go:disabled{opacity:.55;cursor:wa
   <p class="sub">Solo toma un minuto.</p>
   <div class="f"><label for="u">Usuario</label>
     <input id="u" type="text" autocomplete="username" autocapitalize="none" maxlength="20" aria-describedby="uh">
-    <div class="hint" id="uh">De 4 a 20 caracteres: letras, números, punto o guion bajo.</div></div>
+    <div class="hint" id="uh">De 4 a 20 caracteres, todo junto y sin espacios. Puedes usar letras, números, punto o guion bajo.</div></div>
   <div class="f"><label for="e">Correo electrónico</label>
     <input id="e" type="email" autocomplete="email" aria-describedby="eh">
     <div class="hint" id="eh">Aquí te enviaremos los avisos de tus citas.</div></div>
@@ -103,12 +103,15 @@ const userRe=/^[a-z0-9._]{4,20}$/;
 let tmr;
 async function vUser(final){
   const el=$("u"),v=el.value.trim().toLowerCase();
-  if(!userRe.test(v)){mark(el,!!v&&final);say("uh",v?"Usa de 4 a 20 caracteres: letras, números, punto o guion bajo.":"Elige un usuario para entrar.",final&&"bad");return false}
+  if(!userRe.test(v)){mark(el,!!v&&final);say("uh",v?"Usa de 4 a 20 caracteres, todo junto y sin espacios.":"Elige un usuario para entrar.",final&&"bad");return false}
   try{if(await userTaken(v)){mark(el,true);say("uh","Ese usuario ya existe. Prueba con otro.","bad");return false}}
   catch(e){say("uh","No pudimos comprobar el usuario. Intenta de nuevo.","bad");return false}
   mark(el,false);say("uh","Usuario disponible.","good");return true;
 }
-$("u").addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(()=>vUser(false),400)});
+$("u").addEventListener("input",()=>{
+  $("u").value=$("u").value.replace(/\s/g,"");
+  clearTimeout(tmr);tmr=setTimeout(()=>vUser(false),400);
+});
 
 function vMail(){
   const el=$("e"),v=el.value.trim().toLowerCase();
