@@ -45,6 +45,14 @@ button.go:hover{filter:brightness(1.08)}button.go:disabled{opacity:.55;cursor:wa
 .demo{font-size:.78rem;color:var(--mute);text-align:center;margin-top:4px}
 @media (max-width:820px){body{grid-template-columns:1fr}.brand{padding:32px 20px;border-right:0;border-bottom:1px solid var(--line)}.brand img.logo{width:120px}.brand p,.by{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.box{width:100%;max-width:420px}
+[hidden]{display:none!important}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:28px}
+.tabs button{padding:11px;border:0;border-radius:7px;background:none;color:var(--mute);font:500 1rem Outfit,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--onGold);font-weight:700}
+.link{background:none;border:0;color:var(--gold2);text-decoration:underline;cursor:pointer;font:inherit;padding:4px}
+button.ghost{background:none;border:1px solid var(--gold);color:var(--gold2)}
+.panel{display:grid;gap:14px}.panel p{margin:0;color:var(--mute)}.panel .ok{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -55,6 +63,28 @@ button.go:hover{filter:brightness(1.08)}button.go:disabled{opacity:.55;cursor:wa
   <div class="by"><span>Desarrollado por TryloSync</span><img alt="TryloSync" src="logo-trylosync.png"></div>
 </aside>
 <main>
+<div class="box">
+  <div class="tabs" role="tablist" id="tabs">
+    <button type="button" role="tab" id="t-login" aria-selected="true" aria-controls="pane-login">Iniciar sesión</button>
+    <button type="button" role="tab" id="t-reg" aria-selected="false" aria-controls="pane-reg">Registrarme</button>
+  </div>
+
+  <section id="pane-login" role="tabpanel" aria-labelledby="t-login">
+    <form id="lf" novalidate>
+      <h2>Bienvenido de vuelta</h2>
+      <p class="sub">Entra con tu correo y tu contraseña.</p>
+      <div class="f"><label for="le">Correo electrónico</label>
+        <input id="le" type="email" autocomplete="email"></div>
+      <div class="f"><label for="lp">Contraseña</label>
+        <input id="lp" type="password" autocomplete="current-password"></div>
+      <div class="hint" id="lh" role="alert"></div>
+      <button class="go" id="lgo" type="submit">Iniciar sesión</button>
+      <button type="button" class="link" id="resend" hidden>Reenviar correo de confirmación</button>
+      <button type="button" class="link" id="to-reg">¿No tienes cuenta? Regístrate</button>
+    </form>
+  </section>
+
+  <section id="pane-reg" role="tabpanel" aria-labelledby="t-reg" hidden>
 <form id="f" novalidate>
   <h2>Crea tu cuenta</h2>
   <p class="sub">Solo toma un minuto.</p>
@@ -79,13 +109,21 @@ button.go:hover{filter:brightness(1.08)}button.go:disabled{opacity:.55;cursor:wa
   <h2>¡Cuenta creada!</h2>
   <p>Enviamos un correo de confirmación a <span class="mail" id="dm"></span>. Ábrelo para activar tus notificaciones.</p>
 </section>
+    <button type="button" class="link" id="to-login" style="margin-top:12px">¿Ya tienes cuenta? Inicia sesión</button>
+  </section>
+
+  <section id="panel" class="panel" aria-live="polite" hidden>
+    <h2 id="wt">Hola</h2>
+    <p class="ok" id="wm" hidden>Tu correo quedó confirmado.</p>
+    <p id="wn"></p>
+    <p>Muy pronto podrás reservar tus citas desde aquí.</p>
+    <button type="button" class="go ghost" id="out">Cerrar sesión</button>
+  </section>
+</div>
 </main>
+<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
-// 1) Pega aquí los datos de tu proyecto (Supabase > Project Settings > API).
-//    La clave "anon" es pública por diseño. NUNCA pongas la clave "service_role".
-const SUPABASE_URL = "https://lnmwowqvobbjwxdziwdk.supabase.co";
-const SUPABASE_KEY = "sb_publishable_sMU8zVniiCTSYlZDqYiPnw_Zn6Qwe65";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
@@ -164,6 +202,59 @@ $("f").addEventListener("submit",async ev=>{
   }catch(e){say("ph","No pudimos conectar con el servidor. Revisa tu internet.","bad")}
   $("go").disabled=false;$("go").textContent="Crear mi cuenta";
 });
+
+// ---------- Pestañas, inicio de sesión y sesión ----------
+const fromMail=location.hash.includes("access_token");
+const show=name=>{
+  const reg=name==="reg";
+  $("pane-login").hidden=reg;$("pane-reg").hidden=!reg;
+  $("t-login").setAttribute("aria-selected",String(!reg));
+  $("t-reg").setAttribute("aria-selected",String(reg));
+};
+$("t-login").onclick=$("to-login").onclick=()=>show("login");
+$("t-reg").onclick=$("to-reg").onclick=()=>show("reg");
+
+$("lf").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const correo=$("le").value.trim().toLowerCase(),clave=$("lp").value;
+  $("resend").hidden=true;
+  if(!correo||!clave){say("lh","Escribe tu correo y tu contraseña.","bad");return}
+  $("lgo").disabled=true;$("lgo").textContent="Entrando…";
+  try{
+    const {error}=await sb.auth.signInWithPassword({email:correo,password:clave});
+    if(error){
+      const m=(error.message||"").toLowerCase();
+      if(m.includes("not confirmed")){say("lh","Aún no confirmas tu correo. Abre el enlace que te enviamos.","bad");$("resend").hidden=false}
+      else if(error.status===429||m.includes("rate limit"))say("lh","Hay demasiados intentos. Espera unos minutos.","bad");
+      else if(m.includes("invalid"))say("lh","Correo o contraseña incorrectos.","bad");
+      else say("lh","No pudimos iniciar sesión. Intenta de nuevo.","bad");
+    }else say("lh","");
+  }catch(e){say("lh","No pudimos conectar con el servidor. Revisa tu internet.","bad")}
+  $("lgo").disabled=false;$("lgo").textContent="Iniciar sesión";
+});
+
+$("resend").onclick=async()=>{
+  const {error}=await sb.auth.resend({type:"signup",email:$("le").value.trim().toLowerCase(),options:{emailRedirectTo:location.origin+location.pathname}});
+  say("lh",error?"No pudimos reenviar el correo. Espera un momento e inténtalo de nuevo.":"Listo, te reenviamos el correo de confirmación.",error?"bad":"good");
+};
+
+async function render(session){
+  const logged=!!session;
+  $("tabs").hidden=logged;$("panel").hidden=!logged;
+  if(!logged){$("wm").hidden=true;show("login");return}
+  $("pane-login").hidden=true;$("pane-reg").hidden=true;
+  $("wm").hidden=!fromMail;
+  let nombre=session.user.email,notif=null;
+  try{
+    const {data}=await sb.from("perfiles").select("usuario,notificaciones").eq("id",session.user.id).maybeSingle();
+    if(data){nombre=data.usuario;notif=data.notificaciones}
+  }catch(e){}
+  $("wt").textContent="Hola, "+nombre;
+  $("wn").textContent=notif===null?"":(notif?"Recibirás avisos de tus citas en "+session.user.email+".":"Tienes las notificaciones por correo desactivadas.");
+  if(fromMail)history.replaceState(null,"",location.pathname);
+}
+sb.auth.onAuthStateChange((_ev,session)=>{setTimeout(()=>render(session),0)});
+$("out").onclick=()=>sb.auth.signOut();
 </script>
 
 </body>
