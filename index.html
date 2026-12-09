@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crea tu cuenta · Olympus Barber & Nails</title>
+<meta name="claude:search" content="Página de registro de usuarios de Olympus Barber & Nails, una barbería y salón de uñas. La persona crea una cuenta con usuario único, correo para recibir notificaciones y contraseña. Diseño oscuro con dorado, similar a un formulario de alta de cliente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0c0a;--panel:#16140f;--line:#3a3220;--gold:#d4a24c;--gold2:#f0cf86;--ink:#f3ecdc;--mute:#a79c84;--err:#ff8a75;--ok:#8fd19a;--onGold:#17120a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f1e6;--panel:#fffaf0;--line:#d9c9a3;--gold:#8f6417;--gold2:#6e4a0b;--ink:#1d1710;--mute:#6b5f48;--err:#b3361f;--ok:#2d7a3e;--onGold:#fff8e6}}
+:root[data-theme="light"]{--bg:#f6f1e6;--panel:#fffaf0;--line:#d9c9a3;--gold:#8f6417;--gold2:#6e4a0b;--ink:#1d1710;--mute:#6b5f48;--err:#b3361f;--ok:#2d7a3e;--onGold:#fff8e6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;display:grid;grid-template-columns:1fr 1fr}
+.brand{background:radial-gradient(120% 80% at 30% 20%,#2a2112 0,#0d0c0a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;text-align:center;gap:20px;border-right:1px solid var(--line)}
+.brand img.logo{width:min(260px,60%);border-radius:50%;box-shadow:0 0 0 1px #5a4620,0 0 80px rgba(212,162,76,.25)}
+.brand h1{font:700 clamp(1.6rem,3vw,2.4rem)/1.15 Cinzel,Georgia,serif;margin:0;color:#f0cf86;letter-spacing:.04em}
+.brand p{margin:0;max-width:32ch;color:#c9bd9f}
+.by{display:flex;align-items:center;gap:10px;font-size:.85rem;color:#a79c84;margin-top:12px}
+.by img{height:34px;background:#fff;border-radius:6px;padding:3px}
+main{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+form{width:100%;max-width:420px;display:grid;gap:18px}
+h2{font:700 1.7rem Cinzel,Georgia,serif;margin:0;color:var(--gold2)}
+.sub{margin:-8px 0 0;color:var(--mute)}
+label{display:block;font-weight:500;margin-bottom:6px}
+.f{position:relative}
+input[type=text],input[type=email],input[type=password]{width:100%;padding:13px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input[aria-invalid=true]{border-color:var(--err)}
+.hint{font-size:.85rem;min-height:1.3em;margin-top:5px;color:var(--mute)}
+.hint.bad{color:var(--err)}.hint.good{color:var(--ok)}
+.eye{position:absolute;right:6px;top:34px;background:none;border:0;color:var(--mute);padding:8px;cursor:pointer;font:inherit;font-size:.85rem}
+.meter{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;width:0;background:var(--err);transition:width .2s,background .2s}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;color:var(--mute)}
+.chk input{margin-top:4px;accent-color:var(--gold)}
+button.go{padding:14px;border:0;border-radius:8px;background:var(--gold);color:var(--onGold);font:700 1rem Outfit,sans-serif;cursor:pointer}
+button.go:hover{filter:brightness(1.08)}button.go:disabled{opacity:.55;cursor:wait}
+.done{display:none;text-align:center;max-width:420px}
+.done h2{margin-bottom:10px}
+.done .mail{color:var(--gold2);word-break:break-all}
+.demo{font-size:.78rem;color:var(--mute);text-align:center;margin-top:4px}
+@media (max-width:820px){body{grid-template-columns:1fr}.brand{padding:32px 20px;border-right:0;border-bottom:1px solid var(--line)}.brand img.logo{width:120px}.brand p,.by{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="brand">
+  <img class="logo" alt="Olympus Barber, Nails & Drinks" src="img/logo-olympus.png">
+  <h1>Tu lugar en Olympus</h1>
+  <p>Crea tu cuenta para reservar y recibir avisos de tus citas por correo.</p>
+  <div class="by"><span>Desarrollado por TryloSync</span><img alt="TryloSync" src="img/logo-trylosync.png"></div>
+</aside>
+<main>
+<form id="f" novalidate>
+  <h2>Crea tu cuenta</h2>
+  <p class="sub">Solo toma un minuto.</p>
+  <div class="f"><label for="u">Usuario</label>
+    <input id="u" type="text" autocomplete="username" autocapitalize="none" maxlength="20" aria-describedby="uh">
+    <div class="hint" id="uh">De 4 a 20 caracteres: letras, números, punto o guion bajo.</div></div>
+  <div class="f"><label for="e">Correo electrónico</label>
+    <input id="e" type="email" autocomplete="email" aria-describedby="eh">
+    <div class="hint" id="eh">Aquí te enviaremos los avisos de tus citas.</div></div>
+  <div class="f"><label for="p">Contraseña</label>
+    <input id="p" type="password" autocomplete="new-password" aria-describedby="ph">
+    <button type="button" class="eye" id="eye" aria-label="Mostrar contraseña">Mostrar</button>
+    <div class="meter"><i id="m"></i></div>
+    <div class="hint" id="ph">Mínimo 8 caracteres, con letras y números.</div></div>
+  <div class="f"><label for="p2">Repite la contraseña</label>
+    <input id="p2" type="password" autocomplete="new-password" aria-describedby="p2h">
+    <div class="hint" id="p2h"></div></div>
+  <label class="chk"><input id="n" type="checkbox" checked> Quiero recibir notificaciones por correo sobre mis citas y promociones.</label>
+  <button class="go" id="go" type="submit">Crear mi cuenta</button>
+  <div class="demo" id="demo"></div>
+</form>
+<section class="done" id="done" aria-live="polite">
+  <h2>¡Cuenta creada!</h2>
+  <p>Enviamos un correo de confirmación a <span class="mail" id="dm"></span>. Ábrelo para activar tus notificaciones.</p>
+</section>
+</main>
+<script>
+// Cuando exista el servidor, pon aquí su URL. Debe aceptar:
+//  GET  {API}/usuarios/disponible?usuario=x   -> {disponible:true|false}
+//  POST {API}/usuarios  {usuario,correo,clave,notificaciones} -> 201 | 409 {campo:"usuario"|"correo"}
+const API = "";
+const $ = id => document.getElementById(id);
+const RESERVED = ["admin","administrador","olympus","soporte","root"];
+let store = {users:[],emails:[]};
+try{const s=JSON.parse(localStorage.getItem("olympus-demo")||"null");if(s)store=s}catch(e){}
+const save=()=>{try{localStorage.setItem("olympus-demo",JSON.stringify(store))}catch(e){}};
+if(!API)$("demo").textContent="Modo de prueba: aún no hay servidor conectado; no se envían correos.";
+
+const say=(id,msg,cls)=>{const h=$(id);h.textContent=msg;h.className="hint "+(cls||"")};
+const mark=(el,bad)=>el.setAttribute("aria-invalid",bad?"true":"false");
+
+async function userTaken(u){
+  if(API){const r=await fetch(API+"/usuarios/disponible?usuario="+encodeURIComponent(u));return !(await r.json()).disponible}
+  return RESERVED.includes(u)||store.users.includes(u);
+}
+const userRe=/^[a-z0-9._]{4,20}$/;
+let tmr;
+async function vUser(final){
+  const el=$("u"),v=el.value.trim().toLowerCase();
+  if(!userRe.test(v)){mark(el,!!v&&final);say("uh",v?"Usa de 4 a 20 caracteres: letras, números, punto o guion bajo.":"Elige un usuario para entrar.",final&&"bad");return false}
+  try{if(await userTaken(v)){mark(el,true);say("uh","Ese usuario ya existe. Prueba con otro.","bad");return false}}
+  catch(e){say("uh","No pudimos comprobar el usuario. Intenta de nuevo.","bad");return false}
+  mark(el,false);say("uh","Usuario disponible.","good");return true;
+}
+$("u").addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(()=>vUser(false),400)});
+
+function vMail(){
+  const el=$("e"),v=el.value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){mark(el,true);say("eh","Escribe un correo válido, como nombre@dominio.com.","bad");return false}
+  if(!API&&store.emails.includes(v)){mark(el,true);say("eh","Ese correo ya tiene una cuenta.","bad");return false}
+  mark(el,false);say("eh","Aquí te enviaremos los avisos de tus citas.");return true;
+}
+function score(p){let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;return s}
+function vPass(){
+  const p=$("p").value,s=score(p),m=$("m");
+  m.style.width=(s*20)+"%";m.style.background=s<3?"var(--err)":s<4?"var(--gold)":"var(--ok)";
+  const ok=p.length>=8&&/[A-Za-z]/.test(p)&&/\d/.test(p);
+  mark($("p"),!!p&&!ok);say("ph",ok?"Contraseña válida.":"Mínimo 8 caracteres, con letras y números.",ok?"good":(p?"bad":""));
+  return ok;
+}
+function vSame(){
+  const same=$("p").value===$("p2").value&&$("p2").value!=="";
+  mark($("p2"),!!$("p2").value&&!same);
+  say("p2h",$("p2").value&&!same?"Las contraseñas no coinciden.":"",same?"":"bad");return same;
+}
+$("e").addEventListener("blur",()=>$("e").value&&vMail());
+$("p").addEventListener("input",()=>{vPass();$("p2").value&&vSame()});
+$("p2").addEventListener("input",vSame);
+$("eye").onclick=()=>{const h=$("p").type==="password";$("p").type=$("p2").type=h?"text":"password";$("eye").textContent=h?"Ocultar":"Mostrar";$("eye").setAttribute("aria-label",h?"Ocultar contraseña":"Mostrar contraseña")};
+
+$("f").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const [a,b,c,d]=[await vUser(true),vMail(),vPass(),vSame()];
+  if(!(a&&b&&c&&d)){const first=document.querySelector("[aria-invalid=true]");first&&first.focus();return}
+  const body={usuario:$("u").value.trim().toLowerCase(),correo:$("e").value.trim().toLowerCase(),clave:$("p").value,notificaciones:$("n").checked};
+  $("go").disabled=true;$("go").textContent="Creando cuenta…";
+  try{
+    if(API){
+      const r=await fetch(API+"/usuarios",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      if(r.status===409){const j=await r.json();if(j.campo==="correo"){mark($("e"),true);say("eh","Ese correo ya tiene una cuenta.","bad")}else{mark($("u"),true);say("uh","Ese usuario ya existe. Prueba con otro.","bad")}throw 0}
+      if(!r.ok)throw new Error();
+    }else{store.users.push(body.usuario);store.emails.push(body.correo);save()}
+    $("dm").textContent=body.correo;$("f").style.display="none";$("done").style.display="block";
+  }catch(e){if(e!==0)say("ph","No pudimos crear la cuenta. Intenta de nuevo en un momento.","bad")}
+  $("go").disabled=false;$("go").textContent="Crear mi cuenta";
+});
+</script>
+</body>
+</html>
