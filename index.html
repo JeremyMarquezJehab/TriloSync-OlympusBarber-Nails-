@@ -137,7 +137,7 @@ async function userTaken(u){
   if(error)throw error;
   return !data;
 }
-const userRe=/^[a-z0-9._]{4,20}$/;
+const userRe=/^[A-Za-z0-9._]{4,20}$/;
 let tmr;
 async function vUser(final){
   const el=$("u"),v=el.value.trim().toLowerCase();
@@ -181,12 +181,12 @@ $("f").addEventListener("submit",async ev=>{
   ev.preventDefault();
   const [a,b,c,d]=[await vUser(true),vMail(),vPass(),vSame()];
   if(!(a&&b&&c&&d)){const first=document.querySelector("[aria-invalid=true]");first&&first.focus();return}
-  const usuario=$("u").value.trim().toLowerCase(),correo=$("e").value.trim().toLowerCase();
+  const usuario=$("u").value.trim(),correo=$("e").value.trim().toLowerCase();
   $("go").disabled=true;$("go").textContent="Creando cuenta…";
   try{
     const {data,error}=await sb.auth.signUp({
       email:correo,password:$("p").value,
-      options:{data:{usuario,notificaciones:$("n").checked},emailRedirectTo:location.origin+location.pathname}
+      options:{data:{usuario:usuario.toLowerCase(),nombre:usuario,display_name:usuario,notificaciones:$("n").checked},emailRedirectTo:location.origin+location.pathname}
     });
     if(error){
       const m=(error.message||"").toLowerCase();
@@ -244,10 +244,11 @@ async function render(session){
   if(!logged){$("wm").hidden=true;show("login");return}
   $("pane-login").hidden=true;$("pane-reg").hidden=true;
   $("wm").hidden=!fromMail;
-  let nombre=session.user.email,notif=null;
+  const meta=session.user.user_metadata||{};
+  let nombre=meta.nombre||meta.display_name||meta.usuario||session.user.email,notif=null;
   try{
-    const {data}=await sb.from("perfiles").select("usuario,notificaciones").eq("id",session.user.id).maybeSingle();
-    if(data){nombre=data.usuario;notif=data.notificaciones}
+    const {data}=await sb.from("perfiles").select("usuario,nombre,notificaciones").eq("id",session.user.id).maybeSingle();
+    if(data){nombre=data.nombre||data.usuario;notif=data.notificaciones}
   }catch(e){}
   $("wt").textContent="Hola, "+nombre;
   $("wn").textContent=notif===null?"":(notif?"Recibirás avisos de tus citas en "+session.user.email+".":"Tienes las notificaciones por correo desactivadas.");
