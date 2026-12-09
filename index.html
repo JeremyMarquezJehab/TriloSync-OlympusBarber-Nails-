@@ -189,11 +189,12 @@ $("f").addEventListener("submit",async ev=>{
       options:{data:{usuario:usuario.toLowerCase(),nombre:usuario,display_name:usuario,notificaciones:$("n").checked},emailRedirectTo:location.origin+location.pathname}
     });
     if(error){
+      console.error("Error en signUp:", error);
       const m=(error.message||"").toLowerCase();
       if(error.code==="user_already_exists"||m.includes("already"))mailTaken();
-      else if(m.includes("database error"))userTakenMsg();
       else if(error.status===429||m.includes("rate limit"))say("ph","Hay demasiados intentos. Espera unos minutos e inténtalo otra vez.","bad");
-      else say("ph","No pudimos crear la cuenta. Intenta de nuevo en un momento.","bad");
+      else if(m.includes("database error"))say("ph","Error al guardar el perfil en la base de datos. Revisa el trigger en Supabase.","bad");
+      else say("ph","No pudimos crear la cuenta: "+error.message,"bad");
     }else if(data.user&&data.user.identities&&data.user.identities.length===0){
       mailTaken(); // Supabase no avisa con error cuando el correo ya existe
     }else{
