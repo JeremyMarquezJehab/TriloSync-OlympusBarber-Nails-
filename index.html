@@ -120,17 +120,17 @@ button.sm{padding:8px 13px;font-size:.86rem}
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;margin-bottom:22px}
-.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
-.srv-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
+.srv-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
 .srv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.price{font:700 1.2rem Outfit,sans-serif;color:var(--gold2);white-space:nowrap}
+.price{font:700 1.08rem Outfit,sans-serif;color:var(--gold2);white-space:nowrap;text-align:right}
 .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pill{font-size:.78rem;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
 
 /* Horarios y alertas de choque */
 .slots-box{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
 .slots-title{font-size:.84rem;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
-.slots-list{display:flex;flex-wrap:wrap;gap:7px}
+.slots-list{display:flex;flex-wrap:wrap;gap:7px;max-height:190px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .slot-btn{
   padding:8px 12px;border-radius:8px;border:1px solid var(--gold);background:var(--panel2);
   color:var(--gold2);font:600 .85rem Outfit,sans-serif;cursor:pointer;transition:transform .12s,background .12s;text-align:left
@@ -149,7 +149,7 @@ button.sm{padding:8px 13px;font-size:.86rem}
 .row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .row-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 
 .sched-grid{display:grid;gap:10px;margin-top:8px}
 .sched-day{
@@ -447,7 +447,7 @@ button.sm{padding:8px 13px;font-size:.86rem}
           </div>
           <div class="row-2">
             <div>
-              <label for="sf-precio">Precio (USD)</label>
+              <label for="sf-precio">Precio (USD) — usa 0 si es "A convenir"</label>
               <input id="sf-precio" type="number" step="0.01" min="0" required placeholder="12.00">
             </div>
             <div>
@@ -578,6 +578,12 @@ function fmtHora12(t) {
   const suf = hh >= 12 ? "PM" : "AM";
   const h12 = hh % 12 === 0 ? 12 : hh % 12;
   return `${h12}:${String(mm).padStart(2, "0")} ${suf}`;
+}
+function fmtPrecio(precio, nombre = "", descripcion = "") {
+  const n = Number(precio);
+  if (!n || n <= 0) return "A convenir";
+  if (/\bdesde\b/i.test(`${nombre} ${descripcion}`)) return `Desde $${n.toFixed(2)}`;
+  return `$${n.toFixed(2)}`;
 }
 
 /* ================= VALIDACIÓN DE REGISTRO ================= */
@@ -936,7 +942,7 @@ async function renderServiciosYHorarios() {
               <span class="pill">${s.duracion_min} min</span>
             </div>
           </div>
-          <div class="price">$${Number(s.precio).toFixed(2)}</div>
+          <div class="price">${esc(fmtPrecio(s.precio, s.nombre, s.descripcion))}</div>
         </div>
         ${s.descripcion ? `<p style="margin:10px 0 0;font-size:.9rem;color:var(--mute)">${esc(s.descripcion)}</p>` : ""}
       </div>
@@ -1095,7 +1101,7 @@ function abrirModalReserva(ds) {
   $("bm-fecha").textContent = `${fmtFecha(ds.fecha)} (${fmtFechaCorta(ds.fecha)})`;
   $("bm-hora").textContent = `${fmtHora(ds.hi)} – ${fmtHora(ds.hf)} (${fmtHora12(ds.hi)} a ${fmtHora12(ds.hf)})`;
   $("bm-dur").textContent = `${srv.duracion_min} minutos`;
-  $("bm-precio").textContent = `$${Number(srv.precio).toFixed(2)}`;
+  $("bm-precio").textContent = fmtPrecio(srv.precio, srv.nombre, srv.descripcion);
   say("bm-msg", "", "");
   $("bm-confirm").disabled = false;
   $("bm-confirm").textContent = "Confirmar reserva";
@@ -1181,7 +1187,7 @@ function renderCitaCard(c, modoAdmin) {
         <div style="margin-top:4px;font-size:.88rem;color:var(--mute)">
           Profesional: <strong>${esc(c.profesional_nombre)}</strong>
           ${modoAdmin ? ` · Cliente: <strong>${esc(c.cliente_nombre)}</strong>` : ""}
-          · Valor: $${Number(c.servicio_precio).toFixed(2)}
+          · Valor: ${esc(fmtPrecio(c.servicio_precio, c.servicio_nombre))}
         </div>
       </div>
       <div class="actions" style="margin:0">
@@ -1540,7 +1546,7 @@ function renderServiciosAdmin() {
               <span class="pill">${s.disponible ? "Visible" : "Oculto"}</span>
             </div>
           </div>
-          <div class="price">$${Number(s.precio).toFixed(2)}</div>
+          <div class="price">${esc(fmtPrecio(s.precio, s.nombre, s.descripcion))}</div>
         </div>
         ${s.descripcion ? `<p style="margin:10px 0 0;font-size:.88rem;color:var(--mute)">${esc(s.descripcion)}</p>` : ""}
       </div>
