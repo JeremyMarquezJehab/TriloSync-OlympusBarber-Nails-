@@ -10,20 +10,20 @@
 :root{
   --bg:#0d0c0a;--panel:#16140f;--panel2:#1e1b14;--line:#3a3220;
   --gold:#d4a24c;--gold2:#f0cf86;--ink:#f3ecdc;--mute:#a79c84;
-  --err:#ff8a75;--ok:#8fd19a;--onGold:#17120a;
+  --err:#ff8a75;--ok:#8fd19a;--warn:#f5c26b;--onGold:#17120a;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
     --bg:#f6f1e6;--panel:#fffaf0;--panel2:#f0e7d4;--line:#d9c9a3;
     --gold:#8f6417;--gold2:#6e4a0b;--ink:#1d1710;--mute:#6b5f48;
-    --err:#b3361f;--ok:#2d7a3e;--onGold:#fff8e6
+    --err:#b3361f;--ok:#2d7a3e;--warn:#9a6700;--onGold:#fff8e6
   }
 }
 :root[data-theme="light"]{
   --bg:#f6f1e6;--panel:#fffaf0;--panel2:#f0e7d4;--line:#d9c9a3;
   --gold:#8f6417;--gold2:#6e4a0b;--ink:#1d1710;--mute:#6b5f48;
-  --err:#b3361f;--ok:#2d7a3e;--onGold:#fff8e6
+  --err:#b3361f;--ok:#2d7a3e;--warn:#9a6700;--onGold:#fff8e6
 }
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;display:grid;grid-template-columns:1fr 1fr}
@@ -37,7 +37,7 @@ body.logged .brand{display:none}
 .by img{height:34px;background:#fff;border-radius:6px;padding:3px}
 
 main{display:flex;align-items:center;justify-content:center;padding:40px 24px}
-body.logged main{display:block;max-width:1120px;margin:0 auto;padding:24px 20px 64px}
+body.logged main{display:block;max-width:1140px;margin:0 auto;padding:24px 20px 64px}
 .box{width:100%;max-width:420px}
 body.logged .box{max-width:100%}
 
@@ -93,24 +93,31 @@ button.sm{padding:8px 13px;font-size:.86rem}
 .nav button.active{background:var(--gold);color:var(--onGold);border-color:var(--gold)}
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
-.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;margin-bottom:22px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
 .srv-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .srv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .price{font:700 1.2rem Outfit,sans-serif;color:var(--gold2);white-space:nowrap}
 .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pill{font-size:.78rem;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
 
-/* Horarios disponibles */
-.slots-box{border-top:1px solid var(--line);padding-top:12px}
-.slots-title{font-size:.84rem;color:var(--mute);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+/* Horarios y alertas de choque */
+.slots-box{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.slots-title{font-size:.84rem;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
 .slots-list{display:flex;flex-wrap:wrap;gap:7px}
 .slot-btn{
-  padding:7px 11px;border-radius:8px;border:1px solid var(--gold);background:var(--panel2);
-  color:var(--gold2);font:600 .84rem Outfit,sans-serif;cursor:pointer;transition:transform .12s,background .12s
+  padding:8px 12px;border-radius:8px;border:1px solid var(--gold);background:var(--panel2);
+  color:var(--gold2);font:600 .85rem Outfit,sans-serif;cursor:pointer;transition:transform .12s,background .12s;text-align:left
 }
 .slot-btn:hover{background:var(--gold);color:var(--onGold);transform:translateY(-1px)}
-.slot-btn span{display:block;font-size:.73rem;font-weight:400;opacity:.9}
+.slot-btn span{display:block;font-size:.74rem;font-weight:400;opacity:.92}
+.slot-btn.alt{border-color:var(--ok);color:var(--ok)}
+.slot-btn.alt:hover{background:var(--ok);color:var(--onGold)}
+
+.alert-box{padding:11px 13px;border-radius:10px;font-size:.86rem;line-height:1.45}
+.alert-box.warn{background:rgba(245,194,107,.12);border:1px solid var(--warn);color:var(--ink)}
+.alert-box.err{background:rgba(255,138,117,.12);border:1px solid var(--err);color:var(--err)}
+.alert-box.ok{background:rgba(143,209,154,.12);border:1px solid var(--ok);color:var(--ok)}
 
 /* Admin formularios y tablas */
 .row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -138,7 +145,7 @@ button.sm{padding:8px 13px;font-size:.86rem}
   position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;
   padding:20px;z-index:50
 }
-.modal{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:24px;max-width:440px;width:100%;display:grid;gap:14px}
+.modal{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:24px;max-width:450px;width:100%;display:grid;gap:14px}
 .modal dl{display:grid;grid-template-columns:115px 1fr;gap:8px 12px;margin:4px 0;font-size:.95rem}
 .modal dt{color:var(--mute)}.modal dd{margin:0;font-weight:600}
 
@@ -268,14 +275,20 @@ button.sm{padding:8px 13px;font-size:.86rem}
           </select>
         </div>
         <div>
-          <label for="f-prof">Profesional</label>
+          <label for="f-prof">Profesional preferido</label>
           <select id="f-prof">
-            <option value="">Todos los disponibles</option>
+            <option value="">Cualquier profesional libre</option>
           </select>
         </div>
         <div>
-          <label for="f-fecha">Fecha de la cita</label>
+          <label for="f-fecha">Día de la cita</label>
           <input id="f-fecha" type="date">
+        </div>
+        <div>
+          <label for="f-hora">Hora deseada</label>
+          <select id="f-hora">
+            <option value="">Todas las horas disponibles</option>
+          </select>
         </div>
       </div>
 
@@ -302,7 +315,6 @@ button.sm{padding:8px 13px;font-size:.86rem}
         <button type="button" class="go sm" id="btn-nuevo-prof">+ Añadir profesional</button>
       </div>
 
-      <!-- Formulario crear / editar profesional y turnos -->
       <div class="card" id="prof-form-card" hidden style="margin-bottom:22px;border-color:var(--gold)">
         <form id="prof-form" novalidate>
           <h3 id="prof-form-title">Añadir nuevo profesional</h3>
@@ -311,7 +323,7 @@ button.sm{padding:8px 13px;font-size:.86rem}
           <div class="row-3">
             <div>
               <label for="pf-nombre">Nombre del profesional</label>
-              <input id="pf-nombre" type="text" maxlength="60" placeholder="Ej. Carlos Mendoza" required>
+              <input id="pf-nombre" type="text" maxlength="60" placeholder="Ej. Barbero 2" required>
             </div>
             <div>
               <label for="pf-cargo">Cargo / Rol</label>
@@ -437,10 +449,11 @@ button.sm{padding:8px 13px;font-size:.86rem}
 <div class="modal-bg" id="book-modal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bm-title">
     <h3 id="bm-title">Confirmar tu cita</h3>
+    <div id="bm-reassigned" class="alert-box warn" hidden></div>
     <dl>
       <dt>Servicio:</dt><dd id="bm-srv"></dd>
       <dt>Profesional:</dt><dd id="bm-prof"></dd>
-      <dt>Fecha:</dt><dd id="bm-fecha"></dd>
+      <dt>Día:</dt><dd id="bm-fecha"></dd>
       <dt>Hora exacta:</dt><dd id="bm-hora"></dd>
       <dt>Duración:</dt><dd id="bm-dur"></dd>
       <dt>Valor:</dt><dd id="bm-precio"></dd>
@@ -495,6 +508,10 @@ function fmtFecha(fechaStr) {
   return new Intl.DateTimeFormat("es-EC", {
     weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
   }).format(dt);
+}
+function fmtFechaCorta(fechaStr) {
+  const [y, m, d] = fechaStr.split("-");
+  return `${d}/${m}/${y}`;
 }
 const fmtHora = t => (t || "").slice(0, 5);
 
@@ -724,14 +741,26 @@ async function cargarTodo() {
   await cargarCitas();
 }
 
-/* ================= RESERVA DE CITAS POR FECHA Y HORA EXACTA ================= */
-function initFechaFiltro() {
+/* ================= RESERVA DE CITAS POR DÍA, HORA Y VALIDACIÓN ANTI-CHOQUE ================= */
+function initFiltrosFechaYHora() {
   const hoy = hoyEcuador();
   const max = sumarDias(hoy, 60);
-  const el = $("f-fecha");
-  el.min = hoy;
-  el.max = max;
-  if (!el.value || el.value < hoy) el.value = hoy;
+  const elFecha = $("f-fecha");
+  elFecha.min = hoy;
+  elFecha.max = max;
+  if (!elFecha.value || elFecha.value < hoy) elFecha.value = hoy;
+
+  const elHora = $("f-hora");
+  if (elHora.options.length <= 1) {
+    const opts = [`<option value="">Todas las horas disponibles</option>`];
+    for (let h = 7; h <= 21; h++) {
+      for (const m of ["00", "30"]) {
+        const hh = String(h).padStart(2, "0") + ":" + m;
+        opts.push(`<option value="${hh}">${hh}</option>`);
+      }
+    }
+    elHora.innerHTML = opts.join("");
+  }
 }
 
 function actualizarFiltroProfesionales() {
@@ -747,7 +776,7 @@ function actualizarFiltroProfesionales() {
     return true;
   });
 
-  sel.innerHTML = `<option value="">Todos los disponibles</option>` +
+  sel.innerHTML = `<option value="">Cualquier profesional libre</option>` +
     compatibles.map(p => {
       const rol = p.cargo ? ` (${p.cargo})` : "";
       return `<option value="${p.id}">${esc(p.nombre)}${esc(rol)}</option>`;
@@ -760,32 +789,58 @@ $("f-esp").addEventListener("change", () => { actualizarFiltroProfesionales(); r
 $("f-cat").addEventListener("change", () => { actualizarFiltroProfesionales(); renderServiciosYHorarios(); });
 $("f-prof").addEventListener("change", renderServiciosYHorarios);
 $("f-fecha").addEventListener("change", renderServiciosYHorarios);
+$("f-hora").addEventListener("change", renderServiciosYHorarios);
+
+function botonSlotHTML(srvId, slot, fecha, opts = {}) {
+  const hi = fmtHora(slot.hora_inicio);
+  const hf = fmtHora(slot.hora_fin);
+  const altClass = opts.esAlternativa ? " alt" : "";
+  const etiquetaExtra = opts.esAlternativa ? " (Disponible)" : "";
+  return `
+    <button type="button" class="slot-btn${altClass}"
+      data-srv="${srvId}"
+      data-prof="${slot.prof_id}"
+      data-prof-nom="${esc(slot.prof_nombre)}"
+      data-fecha="${fecha}"
+      data-hi="${slot.hora_inicio}"
+      data-hf="${slot.hora_fin}"
+      data-reassigned="${opts.motivoReasignacion ? esc(opts.motivoReasignacion) : ""}">
+      ${hi} – ${hf}
+      <span>${esc(slot.prof_nombre)}${etiquetaExtra}</span>
+    </button>
+  `;
+}
 
 async function renderServiciosYHorarios() {
   const esp = $("f-esp").value;
   const cat = $("f-cat").value;
   const profId = $("f-prof").value || null;
+  const profSeleccionado = profId ? allProfesionales.find(x => x.id === profId) : null;
   const fecha = $("f-fecha").value || hoyEcuador();
+  const horaDeseada = $("f-hora").value || "";
 
   const filtrados = allServicios.filter(s => {
     if (!s.disponible) return false;
     if (esp && s.especialidad !== esp) return false;
     if (cat && s.categoria !== cat) return false;
-    if (profId) {
-      const p = allProfesionales.find(x => x.id === profId);
-      if (!p || p.especialidad !== s.especialidad || !(p.categorias || []).includes(s.categoria)) return false;
+    if (profSeleccionado) {
+      if (profSeleccionado.especialidad !== s.especialidad || !(profSeleccionado.categorias || []).includes(s.categoria)) {
+        return false;
+      }
     }
     return true;
   });
 
   const grid = $("srv-grid");
   if (!filtrados.length) {
-    say("srv-msg", "No hay servicios que coincidan con los filtros seleccionados.", "");
+    say("srv-msg", "No hay servicios disponibles con los filtros seleccionados.", "");
     grid.innerHTML = "";
     return;
   }
 
-  say("srv-msg", `Mostrando horarios disponibles para el ${fmtFecha(fecha)}. Haz clic en una hora exacta para agendar.`, "");
+  const resumenHora = horaDeseada ? ` a las ${horaDeseada}` : "";
+  say("srv-msg", `Disponibilidad para el ${fmtFecha(fecha)} (${fmtFechaCorta(fecha)})${resumenHora}. Selecciona una hora para reservar.`, "");
+
   grid.innerHTML = filtrados.map(s => `
     <article class="srv-card" id="srv-card-${s.id}">
       <div>
@@ -802,50 +857,134 @@ async function renderServiciosYHorarios() {
         </div>
         ${s.descripcion ? `<p style="margin:10px 0 0;font-size:.9rem;color:var(--mute)">${esc(s.descripcion)}</p>` : ""}
       </div>
-      <div class="slots-box">
-        <div class="slots-title">
-          <span>Horas disponibles (${fmtFecha(fecha).split(",")[0]})</span>
-        </div>
-        <div class="slots-list" id="slots-${s.id}">
-          <span style="font-size:.85rem;color:var(--mute)">Consultando horarios…</span>
-        </div>
+      <div class="slots-box" id="slots-box-${s.id}">
+        <span style="font-size:.85rem;color:var(--mute)">Verificando disponibilidad y choques de horario…</span>
       </div>
     </article>
   `).join("");
 
-  // Consultar horarios exactos libres en paralelo para cada servicio visible
+  // Consultar TODOS los profesionales libres del servicio en esa fecha (p_profesional: null)
+  // para poder detectar choques con el profesional elegido y ofrecer alternativas libres
   await Promise.all(filtrados.map(async s => {
-    const box = $("slots-" + s.id);
+    const box = $("slots-box-" + s.id);
     if (!box) return;
+
     const { data, error } = await sb.rpc("horarios_disponibles", {
       p_servicio: s.id,
       p_fecha: fecha,
-      p_profesional: profId
+      p_profesional: null
     });
+
     if (error) {
-      box.innerHTML = `<span style="font-size:.84rem;color:var(--err)">No se pudieron cargar los horarios.</span>`;
+      box.innerHTML = `<div class="alert-box err">No se pudieron verificar los horarios: ${esc(error.message)}</div>`;
       return;
     }
-    if (!data || !data.length) {
+
+    const todosSlots = data || [];
+    const slotsProfElegido = profId ? todosSlots.filter(sl => sl.prof_id === profId) : todosSlots;
+    const slotsOtrosProf = profId ? todosSlots.filter(sl => sl.prof_id !== profId) : [];
+
+    // CASO 1: El cliente eligió una HORA EXACTA (ej. 13:00) y un PROFESIONAL ESPECÍFICO (ej. Barbero 1)
+    if (horaDeseada && profSeleccionado) {
+      const libreConElegido = slotsProfElegido.find(sl => fmtHora(sl.hora_inicio) === horaDeseada);
+      const libresConOtros = slotsOtrosProf.filter(sl => fmtHora(sl.hora_inicio) === horaDeseada);
+
+      if (libreConElegido) {
+        box.innerHTML = `
+          <div class="alert-box ok">Disponible con <strong>${esc(profSeleccionado.nombre)}</strong> el ${fmtFechaCorta(fecha)} a las <strong>${horaDeseada}</strong>.</div>
+          <div class="slots-list">${botonSlotHTML(s.id, libreConElegido, fecha)}</div>
+        `;
+      } else if (libresConOtros.length > 0) {
+        const motivo = `${profSeleccionado.nombre} ya tiene ocupado el horario de las ${horaDeseada} el ${fmtFechaCorta(fecha)}. Se asignará otro profesional libre.`;
+        box.innerHTML = `
+          <div class="alert-box warn">
+            <strong>${esc(profSeleccionado.nombre)}</strong> no está disponible el <strong>${fmtFechaCorta(fecha)} a las ${horaDeseada}</strong> (horario ocupado o fuera de turno).<br>
+            Sin embargo, puedes agendar a esa misma hora con otro profesional libre:
+          </div>
+          <div class="slots-list">
+            ${libresConOtros.map(sl => botonSlotHTML(s.id, sl, fecha, { esAlternativa: true, motivoReasignacion: motivo })).join("")}
+          </div>
+        `;
+      } else {
+        const otrasHorasProf = slotsProfElegido.slice(0, 6);
+        box.innerHTML = `
+          <div class="alert-box err">
+            <strong>No se puede agendar el ${fmtFechaCorta(fecha)} a las ${horaDeseada}:</strong>
+            ${esc(profSeleccionado.nombre)} ya tiene ocupado ese horario y no hay otro profesional libre que atienda este servicio a esa hora (choque de horarios).
+          </div>
+          ${otrasHorasProf.length ? `
+            <div class="slots-title"><span>Otras horas libres de ${esc(profSeleccionado.nombre)} ese día:</span></div>
+            <div class="slots-list">${otrasHorasProf.map(sl => botonSlotHTML(s.id, sl, fecha)).join("")}</div>
+          ` : `<span style="font-size:.84rem;color:var(--mute)">No quedan horas libres en esta fecha. Prueba otro día.</span>`}
+        `;
+      }
+      return;
+    }
+
+    // CASO 2: El cliente eligió una HORA EXACTA (ej. 13:00), sin restringir profesional
+    if (horaDeseada && !profSeleccionado) {
+      const libresHora = todosSlots.filter(sl => fmtHora(sl.hora_inicio) === horaDeseada);
+      if (libresHora.length > 0) {
+        box.innerHTML = `
+          <div class="slots-title"><span>Profesionales libres el ${fmtFechaCorta(fecha)} a las ${horaDeseada}:</span></div>
+          <div class="slots-list">${libresHora.map(sl => botonSlotHTML(s.id, sl, fecha)).join("")}</div>
+        `;
+      } else {
+        const otrasHoras = todosSlots.slice(0, 8);
+        box.innerHTML = `
+          <div class="alert-box err">
+            <strong>No se puede agendar el ${fmtFechaCorta(fecha)} a las ${horaDeseada}:</strong>
+            Todos los profesionales disponibles ya tienen citas a esa hora o están fuera de turno (choque de horarios).
+          </div>
+          ${otrasHoras.length ? `
+            <div class="slots-title"><span>Horas libres disponibles en este día:</span></div>
+            <div class="slots-list">${otrasHoras.map(sl => botonSlotHTML(s.id, sl, fecha)).join("")}</div>
+          ` : `<span style="font-size:.84rem;color:var(--mute)">Sin horas libres en esta fecha. Prueba otro día.</span>`}
+        `;
+      }
+      return;
+    }
+
+    // CASO 3: Todas las horas del día, con un PROFESIONAL ESPECÍFICO seleccionado
+    if (!horaDeseada && profSeleccionado) {
+      const horasProfSet = new Set(slotsProfElegido.map(sl => fmtHora(sl.hora_inicio)));
+      const alternativasEnHorasOcupadas = slotsOtrosProf.filter(sl => !horasProfSet.has(fmtHora(sl.hora_inicio)));
+
+      let html = "";
+      if (slotsProfElegido.length > 0) {
+        html += `
+          <div class="slots-title"><span>Horas libres con ${esc(profSeleccionado.nombre)}:</span></div>
+          <div class="slots-list">${slotsProfElegido.map(sl => botonSlotHTML(s.id, sl, fecha)).join("")}</div>
+        `;
+      } else {
+        html += `<div class="alert-box warn"><strong>${esc(profSeleccionado.nombre)}</strong> no tiene horas libres el ${fmtFechaCorta(fecha)}.</div>`;
+      }
+
+      if (alternativasEnHorasOcupadas.length > 0) {
+        html += `
+          <div class="slots-title" style="margin-top:4px"><span>Horarios donde ${esc(profSeleccionado.nombre)} está ocupado pero otro profesional está libre:</span></div>
+          <div class="slots-list">
+            ${alternativasEnHorasOcupadas.map(sl => {
+              const motivo = `${profSeleccionado.nombre} está ocupado a las ${fmtHora(sl.hora_inicio)} el ${fmtFechaCorta(fecha)}. Se agendará con ${sl.prof_nombre}.`;
+              return botonSlotHTML(s.id, sl, fecha, { esAlternativa: true, motivoReasignacion: motivo });
+            }).join("")}
+          </div>
+        `;
+      }
+      box.innerHTML = html;
+      return;
+    }
+
+    // CASO 4: Todas las horas del día y cualquier profesional libre
+    if (!todosSlots.length) {
       box.innerHTML = `<span style="font-size:.84rem;color:var(--mute)">Sin horas libres en esta fecha. Prueba otro día.</span>`;
       return;
     }
-    box.innerHTML = data.map(slot => {
-      const hi = fmtHora(slot.hora_inicio);
-      const hf = fmtHora(slot.hora_fin);
-      return `
-        <button type="button" class="slot-btn"
-          data-srv="${s.id}"
-          data-prof="${slot.prof_id}"
-          data-prof-nom="${esc(slot.prof_nombre)}"
-          data-fecha="${fecha}"
-          data-hi="${slot.hora_inicio}"
-          data-hf="${slot.hora_fin}">
-          ${hi} – ${hf}
-          <span>${esc(slot.prof_nombre)}</span>
-        </button>
-      `;
-    }).join("");
+
+    box.innerHTML = `
+      <div class="slots-title"><span>Horarios disponibles (${fmtFechaCorta(fecha)}):</span></div>
+      <div class="slots-list">${todosSlots.map(sl => botonSlotHTML(s.id, sl, fecha)).join("")}</div>
+    `;
   }));
 
   grid.querySelectorAll(".slot-btn").forEach(btn => {
@@ -862,9 +1001,17 @@ function abrirModalReserva(ds) {
     fecha: ds.fecha,
     hora_inicio: ds.hi
   };
+  const boxReass = $("bm-reassigned");
+  if (ds.reassigned) {
+    boxReass.textContent = ds.reassigned;
+    boxReass.hidden = false;
+  } else {
+    boxReass.hidden = true;
+    boxReass.textContent = "";
+  }
   $("bm-srv").textContent = srv.nombre;
   $("bm-prof").textContent = ds.profNom;
-  $("bm-fecha").textContent = fmtFecha(ds.fecha);
+  $("bm-fecha").textContent = `${fmtFecha(ds.fecha)} (${fmtFechaCorta(ds.fecha)})`;
   $("bm-hora").textContent = `${fmtHora(ds.hi)} a ${fmtHora(ds.hf)}`;
   $("bm-dur").textContent = `${srv.duracion_min} minutos`;
   $("bm-precio").textContent = `$${Number(srv.precio).toFixed(2)}`;
@@ -878,7 +1025,7 @@ $("bm-cancel").onclick = () => { $("book-modal").hidden = true; pendingBooking =
 $("bm-confirm").onclick = async () => {
   if (!pendingBooking) return;
   $("bm-confirm").disabled = true;
-  $("bm-confirm").textContent = "Agendando…";
+  $("bm-confirm").textContent = "Verificando y agendando…";
   const { error } = await sb.rpc("reservar_cita", {
     p_servicio: pendingBooking.servicio_id,
     p_profesional: pendingBooking.profesional_id,
@@ -886,16 +1033,16 @@ $("bm-confirm").onclick = async () => {
     p_hora_inicio: pendingBooking.hora_inicio
   });
   if (error) {
-    say("bm-msg", error.message || "No se pudo agendar la cita.", "bad");
+    say("bm-msg", error.message || "No se pudo agendar la cita por choque de horarios.", "bad");
     $("bm-confirm").disabled = false;
     $("bm-confirm").textContent = "Confirmar reserva";
+    await renderServiciosYHorarios();
     return;
   }
   $("book-modal").hidden = true;
   pendingBooking = null;
   await renderServiciosYHorarios();
   await cargarCitas();
-  // Cambiar a "Mis citas" para que el usuario vea su cita recién agendada
   document.querySelector('#dash-nav button[data-view="view-miscitas"]').click();
 };
 
@@ -909,7 +1056,7 @@ async function cargarCitas() {
   if (error) {
     misEl.innerHTML = `<div class="card"><p style="color:var(--err);margin:0">Error cargando citas: ${esc(error.message)}</p></div>`;
   } else if (!mis.length) {
-    misEl.innerHTML = `<div class="card"><p style="color:var(--mute);margin:0">Todavía no tienes citas agendadas. Elige un servicio, fecha y hora exacta en <strong>Reservar cita</strong>.</p></div>`;
+    misEl.innerHTML = `<div class="card"><p style="color:var(--mute);margin:0">Todavía no tienes citas agendadas. Elige un servicio, día y hora exacta en <strong>Reservar cita</strong>.</p></div>`;
   } else {
     misEl.innerHTML = mis.map(c => renderCitaCard(c, false)).join("");
   }
@@ -948,7 +1095,7 @@ function renderCitaCard(c, modoAdmin) {
           <span class="badge ${badgeCls}" style="margin:0;text-transform:capitalize">${esc(c.estado)}</span>
         </div>
         <div style="margin-top:6px;font-size:.93rem">
-          <strong>${fmtFecha(c.fecha_local)}</strong> · Hora exacta: <strong style="color:var(--gold2)">${fmtHora(c.hora_inicio_local)} – ${fmtHora(c.hora_fin_local)}</strong>
+          <strong>${fmtFecha(c.fecha_local)} (${fmtFechaCorta(c.fecha_local)})</strong> · Hora exacta: <strong style="color:var(--gold2)">${fmtHora(c.hora_inicio_local)} – ${fmtHora(c.hora_fin_local)}</strong>
         </div>
         <div style="margin-top:4px;font-size:.88rem;color:var(--mute)">
           Profesional: <strong>${esc(c.profesional_nombre)}</strong>
@@ -972,7 +1119,7 @@ function construirGridHorarios(turnosProf = []) {
   cont.innerHTML = DIAS.map(dia => {
     const tDia = turnosProf.filter(t => Number(t.dia_semana) === dia.d).sort((a, b) => a.inicio.localeCompare(b.inicio));
     const activo = tDia.length > 0;
-    const t1 = tDia[0] || { inicio: "09:00", fin: "13:00" };
+    const t1 = tDia[0] || { inicio: "09:00", fin: "18:00" };
     const t2 = tDia[1] || null;
     return `
       <div class="sched-day ${activo ? "" : "disabled"}" data-dia="${dia.d}">
@@ -1042,10 +1189,9 @@ function abrirFormProfesional(prof = null) {
     $("pf-cat-damas").checked = true;
     $("pf-cat-cab").checked = true;
     $("pf-activo").checked = true;
-    const defaultTurnos = [1, 2, 3, 4, 5, 6].flatMap(d => [
-      { dia_semana: d, inicio: "09:00", fin: "13:00" },
-      { dia_semana: d, inicio: "14:00", fin: "18:00" }
-    ]);
+    const defaultTurnos = [1, 2, 3, 4, 5, 6].map(d => ({
+      dia_semana: d, inicio: "09:00", fin: "18:00"
+    }));
     construirGridHorarios(defaultTurnos);
   } else {
     $("prof-form-title").textContent = "Editar profesional y horarios: " + prof.nombre;
@@ -1085,7 +1231,6 @@ $("prof-form").addEventListener("submit", async ev => {
     return;
   }
 
-  // Recolectar y validar turnos por día
   const nuevosTurnos = [];
   for (const row of document.querySelectorAll("#sched-container .sched-day")) {
     const dia = Number(row.dataset.dia);
@@ -1133,7 +1278,6 @@ $("prof-form").addEventListener("submit", async ev => {
       profId = data.id;
     }
 
-    // Reemplazar turnos del profesional en la base de datos
     const { error: delErr } = await sb.from("turnos").delete().eq("profesional_id", profId);
     if (delErr) throw delErr;
 
@@ -1391,7 +1535,7 @@ async function render(session) {
   });
 
   if (fromMail) history.replaceState(null, "", location.pathname);
-  initFechaFiltro();
+  initFiltrosFechaYHora();
   await cargarTodo();
 }
 
