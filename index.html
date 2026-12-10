@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
+  color-scheme:dark;
   --bg:#0d0c0a;--panel:#16140f;--panel2:#1e1b14;--line:#3a3220;
   --gold:#d4a24c;--gold2:#f0cf86;--ink:#f3ecdc;--mute:#a79c84;
   --err:#ff8a75;--ok:#8fd19a;--warn:#f5c26b;--onGold:#17120a;
@@ -15,12 +16,14 @@
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
+    color-scheme:light;
     --bg:#f6f1e6;--panel:#fffaf0;--panel2:#f0e7d4;--line:#d9c9a3;
     --gold:#8f6417;--gold2:#6e4a0b;--ink:#1d1710;--mute:#6b5f48;
     --err:#b3361f;--ok:#2d7a3e;--warn:#9a6700;--onGold:#fff8e6
   }
 }
 :root[data-theme="light"]{
+  color-scheme:light;
   --bg:#f6f1e6;--panel:#fffaf0;--panel2:#f0e7d4;--line:#d9c9a3;
   --gold:#8f6417;--gold2:#6e4a0b;--ink:#1d1710;--mute:#6b5f48;
   --err:#b3361f;--ok:#2d7a3e;--warn:#9a6700;--onGold:#fff8e6
@@ -51,6 +54,9 @@ label{display:block;font-weight:500;margin-bottom:6px;font-size:.93rem}
 input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=time],select,textarea{
   width:100%;padding:11px 13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit
 }
+input[type=date],input[type=time]{cursor:pointer}
+input[type=date]::-webkit-calendar-picker-indicator,
+input[type=time]::-webkit-calendar-picker-indicator{cursor:pointer}
 textarea{min-height:76px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 input[aria-invalid=true]{border-color:var(--err)}
@@ -494,6 +500,14 @@ let pendingBooking = null;
 const say = (id, msg, cls) => { const h = $(id); h.textContent = msg; h.className = "hint " + (cls || ""); };
 const mark = (el, bad) => el.setAttribute("aria-invalid", bad ? "true" : "false");
 
+// Desplegar calendario o selector de hora al hacer clic en cualquier parte del recuadro
+document.addEventListener("click", ev => {
+  const el = ev.target;
+  if (el && (el.type === "date" || el.type === "time") && typeof el.showPicker === "function") {
+    try { el.showPicker(); } catch (e) {}
+  }
+});
+
 function hoyEcuador() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil" }).format(new Date());
 }
@@ -863,8 +877,6 @@ async function renderServiciosYHorarios() {
     </article>
   `).join("");
 
-  // Consultar TODOS los profesionales libres del servicio en esa fecha (p_profesional: null)
-  // para poder detectar choques con el profesional elegido y ofrecer alternativas libres
   await Promise.all(filtrados.map(async s => {
     const box = $("slots-box-" + s.id);
     if (!box) return;
@@ -884,7 +896,7 @@ async function renderServiciosYHorarios() {
     const slotsProfElegido = profId ? todosSlots.filter(sl => sl.prof_id === profId) : todosSlots;
     const slotsOtrosProf = profId ? todosSlots.filter(sl => sl.prof_id !== profId) : [];
 
-    // CASO 1: El cliente eligió una HORA EXACTA (ej. 13:00) y un PROFESIONAL ESPECÍFICO (ej. Barbero 1)
+    // CASO 1: HORA EXACTA + PROFESIONAL ESPECÍFICO
     if (horaDeseada && profSeleccionado) {
       const libreConElegido = slotsProfElegido.find(sl => fmtHora(sl.hora_inicio) === horaDeseada);
       const libresConOtros = slotsOtrosProf.filter(sl => fmtHora(sl.hora_inicio) === horaDeseada);
@@ -921,7 +933,7 @@ async function renderServiciosYHorarios() {
       return;
     }
 
-    // CASO 2: El cliente eligió una HORA EXACTA (ej. 13:00), sin restringir profesional
+    // CASO 2: HORA EXACTA sin restringir profesional
     if (horaDeseada && !profSeleccionado) {
       const libresHora = todosSlots.filter(sl => fmtHora(sl.hora_inicio) === horaDeseada);
       if (libresHora.length > 0) {
@@ -945,7 +957,7 @@ async function renderServiciosYHorarios() {
       return;
     }
 
-    // CASO 3: Todas las horas del día, con un PROFESIONAL ESPECÍFICO seleccionado
+    // CASO 3: Todas las horas del día con PROFESIONAL ESPECÍFICO
     if (!horaDeseada && profSeleccionado) {
       const horasProfSet = new Set(slotsProfElegido.map(sl => fmtHora(sl.hora_inicio)));
       const alternativasEnHorasOcupadas = slotsOtrosProf.filter(sl => !horasProfSet.has(fmtHora(sl.hora_inicio)));
