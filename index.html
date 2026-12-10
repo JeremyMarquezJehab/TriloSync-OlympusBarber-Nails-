@@ -276,6 +276,7 @@ let ultimoCorreo="";
 $("lf").addEventListener("submit",async ev=>{
   ev.preventDefault();
   let correo=$("le").value.trim().toLowerCase();const clave=$("lp").value;
+  let porUsuario=false,noExiste=false;
   $("resend").hidden=true;
   if(!correo||!clave){say("lh","Escribe tu correo o usuario y tu contraseña.","bad");return}
   $("lgo").disabled=true;$("lgo").textContent="Entrando…";
@@ -283,6 +284,7 @@ $("lf").addEventListener("submit",async ev=>{
     if(!correo.includes("@")){ // entró con su usuario: buscamos el correo asociado
       const {data:mail,error:e0}=await sb.rpc("correo_de_usuario",{nombre:correo});
       if(e0)throw e0;
+      porUsuario=true;noExiste=!mail;
       correo=mail||"no-existe@invalid.local";
     }
     ultimoCorreo=correo;
@@ -291,7 +293,7 @@ $("lf").addEventListener("submit",async ev=>{
       const m=(error.message||"").toLowerCase();
       if(m.includes("not confirmed")){say("lh","Aún no confirmas tu correo. Abre el enlace que te enviamos.","bad");$("resend").hidden=false}
       else if(error.status===429||m.includes("rate limit"))say("lh","Hay demasiados intentos. Espera unos minutos.","bad");
-      else if(m.includes("invalid"))say("lh","Correo, usuario o contraseña incorrectos.","bad");
+      else if(m.includes("invalid"))say("lh",noExiste?"No encontramos ese usuario. Revisa cómo lo escribiste o entra con tu correo.":porUsuario?"La contraseña es incorrecta.":"Correo o contraseña incorrectos.","bad");
       else say("lh","No pudimos iniciar sesión. Intenta de nuevo.","bad");
     }else say("lh","");
   }catch(e){say("lh","No pudimos conectar con el servidor. Revisa tu internet.","bad")}
