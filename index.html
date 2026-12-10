@@ -102,7 +102,7 @@ button.small{padding:10px 16px;font-size:.95rem}
   <section id="pane-login" role="tabpanel" aria-labelledby="t-login">
     <form id="lf" novalidate>
       <h2>Bienvenido de vuelta</h2>
-      <p class="sub">Entra con tu correo (o tu usuario de administrador) y tu contraseña.</p>
+      <p class="sub">Entra con tu correo o tu usuario, y tu contraseña.</p>
       <div class="f"><label for="le">Correo o usuario</label>
         <input id="le" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
       <div class="f"><label for="lp">Contraseña</label>
@@ -120,7 +120,7 @@ button.small{padding:10px 16px;font-size:.95rem}
   <p class="sub">Solo toma un minuto.</p>
   <div class="f"><label for="u">Usuario</label>
     <input id="u" type="text" autocomplete="username" autocapitalize="none" maxlength="30" aria-describedby="uh">
-    <div class="hint" id="uh">De 3 a 30 caracteres, todo junto y sin espacios. Puedes usar letras, números y símbolos.</div></div>
+    <div class="hint" id="uh">De 3 a 30 caracteres, todo junto, sin espacios ni @. Puedes usar letras, números y otros símbolos.</div></div>
   <div class="f"><label for="e">Correo electrónico</label>
     <input id="e" type="email" autocomplete="email" aria-describedby="eh">
     <div class="hint" id="eh">Aquí te enviaremos los avisos de tus citas.</div></div>
@@ -194,17 +194,17 @@ async function userTaken(u){
   if(error)throw error;
   return !data;
 }
-const userRe=/^\S{3,30}$/;
+const userRe=/^[^\s@]{3,30}$/;
 let tmr;
 async function vUser(final){
   const el=$("u"),v=el.value.trim().toLowerCase();
-  if(!userRe.test(v)){mark(el,!!v&&final);say("uh",v?"Usa de 3 a 30 caracteres, todo junto y sin espacios.":"Elige un usuario para entrar.",final&&"bad");return false}
+  if(!userRe.test(v)){mark(el,!!v&&final);say("uh",v?"Usa de 3 a 30 caracteres, todo junto, sin espacios ni @.":"Elige un usuario para entrar.",final&&"bad");return false}
   try{if(await userTaken(v)){mark(el,true);say("uh","Ese usuario ya existe. Prueba con otro.","bad");return false}}
   catch(e){say("uh","No pudimos comprobar el usuario. Intenta de nuevo.","bad");return false}
   mark(el,false);say("uh","Usuario disponible.","good");return true;
 }
 $("u").addEventListener("input",()=>{
-  $("u").value=$("u").value.replace(/\s/g,"");
+  $("u").value=$("u").value.replace(/[\s@]/g,"");
   clearTimeout(tmr);tmr=setTimeout(()=>vUser(false),400);
 });
 
@@ -272,20 +272,26 @@ const show=name=>{
 $("t-login").onclick=$("to-login").onclick=()=>show("login");
 $("t-reg").onclick=$("to-reg").onclick=()=>show("reg");
 
+let ultimoCorreo="";
 $("lf").addEventListener("submit",async ev=>{
   ev.preventDefault();
   let correo=$("le").value.trim().toLowerCase();const clave=$("lp").value;
-  if(correo&&!correo.includes("@"))correo+="@olympus.local"; // el administrador entra solo con su usuario
   $("resend").hidden=true;
-  if(!correo||!clave){say("lh","Escribe tu correo y tu contraseña.","bad");return}
+  if(!correo||!clave){say("lh","Escribe tu correo o usuario y tu contraseña.","bad");return}
   $("lgo").disabled=true;$("lgo").textContent="Entrando…";
   try{
+    if(!correo.includes("@")){ // entró con su usuario: buscamos el correo asociado
+      const {data:mail,error:e0}=await sb.rpc("correo_de_usuario",{nombre:correo});
+      if(e0)throw e0;
+      correo=mail||"no-existe@invalid.local";
+    }
+    ultimoCorreo=correo;
     const {error}=await sb.auth.signInWithPassword({email:correo,password:clave});
     if(error){
       const m=(error.message||"").toLowerCase();
       if(m.includes("not confirmed")){say("lh","Aún no confirmas tu correo. Abre el enlace que te enviamos.","bad");$("resend").hidden=false}
       else if(error.status===429||m.includes("rate limit"))say("lh","Hay demasiados intentos. Espera unos minutos.","bad");
-      else if(m.includes("invalid"))say("lh","Correo o contraseña incorrectos.","bad");
+      else if(m.includes("invalid"))say("lh","Correo, usuario o contraseña incorrectos.","bad");
       else say("lh","No pudimos iniciar sesión. Intenta de nuevo.","bad");
     }else say("lh","");
   }catch(e){say("lh","No pudimos conectar con el servidor. Revisa tu internet.","bad")}
@@ -293,7 +299,7 @@ $("lf").addEventListener("submit",async ev=>{
 });
 
 $("resend").onclick=async()=>{
-  const {error}=await sb.auth.resend({type:"signup",email:($("le").value.trim().toLowerCase()+(/@/.test($("le").value)?"":"@olympus.local")),options:{emailRedirectTo:location.origin+location.pathname}});
+  const {error}=await sb.auth.resend({type:"signup",email:ultimoCorreo||$("le").value.trim().toLowerCase(),options:{emailRedirectTo:location.origin+location.pathname}});
   say("lh",error?"No pudimos reenviar el correo. Espera un momento e inténtalo de nuevo.":"Listo, te reenviamos el correo de confirmación.",error?"bad":"good");
 };
 
