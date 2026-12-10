@@ -31,12 +31,21 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;display:grid;grid-template-columns:1fr 1fr}
 body.logged{display:block}
-.brand{background:radial-gradient(120% 80% at 30% 20%,#2a2112 0,#0d0c0a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;text-align:center;gap:20px;border-right:1px solid var(--line)}
+.brand{background:radial-gradient(120% 80% at 30% 20%,#2a2112 0,#0d0c0a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;text-align:center;gap:18px;border-right:1px solid var(--line)}
 body.logged .brand{display:none}
-.brand img.logo{width:min(380px,80%);border-radius:14px;box-shadow:0 0 0 1px #5a4620,0 0 80px rgba(212,162,76,.25)}
-.brand h1{font:700 clamp(1.6rem,3vw,2.4rem)/1.15 Cinzel,Georgia,serif;margin:0;color:#f0cf86;letter-spacing:.04em}
-.brand p{margin:0;max-width:32ch;color:#c9bd9f}
-.by{display:flex;align-items:center;gap:10px;font-size:.85rem;color:#a79c84;margin-top:12px}
+.brand img.logo{width:min(340px,78%);border-radius:14px;box-shadow:0 0 0 1px #5a4620,0 0 80px rgba(212,162,76,.25)}
+.brand h1{font:700 clamp(1.6rem,3vw,2.35rem)/1.15 Cinzel,Georgia,serif;margin:0;color:#f0cf86;letter-spacing:.04em}
+.brand p{margin:0;max-width:34ch;color:#c9bd9f}
+.brand-hours{
+  background:rgba(22,20,15,.85);border:1px solid #4e3e1e;border-radius:12px;
+  padding:14px 20px;max-width:340px;width:100%;font-size:.9rem;color:#e7dcc4;display:grid;gap:6px
+}
+.brand-hours strong{color:#f0cf86}
+.brand-hours .cita-only{
+  margin-top:4px;padding-top:8px;border-top:1px solid #3a3220;
+  color:#8fd19a;font-weight:600;font-size:.86rem
+}
+.by{display:flex;align-items:center;gap:10px;font-size:.85rem;color:#a79c84;margin-top:6px}
 .by img{height:34px;background:#fff;border-radius:6px;padding:3px}
 
 main{display:flex;align-items:center;justify-content:center;padding:40px 24px}
@@ -86,13 +95,24 @@ button.sm{padding:8px 13px;font-size:.86rem}
 .tabs button[aria-selected=true]{background:var(--gold);color:var(--onGold);font-weight:700}
 
 /* Panel logueado */
-.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:20px}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
 .topbar-left{display:flex;align-items:center;gap:14px}
 .topbar-left img{width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:rgba(212,162,76,.18);color:var(--gold2);border:1px solid var(--gold);vertical-align:middle;margin-left:8px}
 .badge.ok{background:rgba(143,209,154,.15);color:var(--ok);border-color:var(--ok)}
 .badge.off{background:rgba(255,138,117,.14);color:var(--err);border-color:var(--err)}
 .ok-txt{color:var(--ok);font-size:.9rem;margin:2px 0 0}
+
+.hours-banner{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 16px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  margin-bottom:18px;font-size:.88rem;color:var(--ink)
+}
+.hours-banner strong{color:var(--gold2)}
+.hours-banner .tag-cita{
+  padding:4px 11px;border-radius:999px;background:rgba(143,209,154,.14);
+  border:1px solid var(--ok);color:var(--ok);font-weight:600;font-size:.82rem
+}
 
 .nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .nav button{padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:600 .93rem Outfit,sans-serif;cursor:pointer}
@@ -157,7 +177,7 @@ button.sm{padding:8px 13px;font-size:.86rem}
 
 @media (max-width:820px){
   body{grid-template-columns:1fr}
-  .brand{padding:32px 20px;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{padding:28px 20px;border-right:0;border-bottom:1px solid var(--line)}
   .brand img.logo{width:120px}.brand p,.by{display:none}
   .row-2,.sched-day{grid-template-columns:1fr}
 }
@@ -168,7 +188,12 @@ button.sm{padding:8px 13px;font-size:.86rem}
 <aside class="brand">
   <img class="logo" alt="Olympus Barber, Nails & Drinks" src="logo-olympus.png">
   <h1>Tu lugar en Olympus</h1>
-  <p>Entra para ver nuestros servicios y reservar tus citas.</p>
+  <p>Entra para ver nuestros servicios y agendar tu cita.</p>
+  <div class="brand-hours">
+    <div><strong>Lunes a sábado:</strong> 9:00 AM a 8:00 PM</div>
+    <div><strong>Domingos:</strong> 10:00 AM a 6:00 PM</div>
+    <div class="cita-only">Trabajo solo mediante citas</div>
+  </div>
   <div class="by"><span>Desarrollado por TryloSync</span><img alt="TryloSync" src="logo-trylosync.png"></div>
 </aside>
 
@@ -251,6 +276,13 @@ button.sm{padding:8px 13px;font-size:.86rem}
       </div>
       <button type="button" class="go ghost sm" id="out">Cerrar sesión</button>
     </header>
+
+    <div class="hours-banner">
+      <div>
+        <strong>Horario de atención:</strong> Lunes a sábado de 9:00 AM a 8:00 PM · Domingos de 10:00 AM a 6:00 PM
+      </div>
+      <span class="tag-cita">Trabajo solo mediante citas</span>
+    </div>
 
     <nav class="nav" id="dash-nav">
       <button type="button" class="active" data-view="view-reservar">Reservar cita</button>
@@ -500,7 +532,6 @@ let pendingBooking = null;
 const say = (id, msg, cls) => { const h = $(id); h.textContent = msg; h.className = "hint " + (cls || ""); };
 const mark = (el, bad) => el.setAttribute("aria-invalid", bad ? "true" : "false");
 
-// Desplegar calendario o selector de hora al hacer clic en cualquier parte del recuadro
 document.addEventListener("click", ev => {
   const el = ev.target;
   if (el && (el.type === "date" || el.type === "time") && typeof el.showPicker === "function") {
@@ -516,6 +547,10 @@ function sumarDias(fechaStr, dias) {
   const dt = new Date(Date.UTC(y, m - 1, d + dias));
   return dt.toISOString().slice(0, 10);
 }
+function diaSemanaDeFecha(fechaStr) {
+  const [y, m, d] = fechaStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
+}
 function fmtFecha(fechaStr) {
   const [y, m, d] = fechaStr.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
@@ -528,6 +563,12 @@ function fmtFechaCorta(fechaStr) {
   return `${d}/${m}/${y}`;
 }
 const fmtHora = t => (t || "").slice(0, 5);
+function fmtHora12(t) {
+  const [hh, mm] = fmtHora(t).split(":").map(Number);
+  const suf = hh >= 12 ? "PM" : "AM";
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${h12}:${String(mm).padStart(2, "0")} ${suf}`;
+}
 
 /* ================= VALIDACIÓN DE REGISTRO ================= */
 async function userTaken(u) {
@@ -756,6 +797,31 @@ async function cargarTodo() {
 }
 
 /* ================= RESERVA DE CITAS POR DÍA, HORA Y VALIDACIÓN ANTI-CHOQUE ================= */
+function actualizarOpcionesHora() {
+  const fecha = $("f-fecha").value || hoyEcuador();
+  const esDomingo = diaSemanaDeFecha(fecha) === 0;
+  // Lunes a sábado: 09:00 a 20:00 (último inicio 19:30)
+  // Domingos: 10:00 a 18:00 (último inicio 17:30)
+  const horaIni = esDomingo ? 10 : 9;
+  const horaFin = esDomingo ? 17 : 19;
+
+  const elHora = $("f-hora");
+  const prev = elHora.value;
+  const opts = [`<option value="">Todas las horas disponibles</option>`];
+  for (let h = horaIni; h <= horaFin; h++) {
+    for (const m of ["00", "30"]) {
+      const hh = String(h).padStart(2, "0") + ":" + m;
+      opts.push(`<option value="${hh}">${hh} (${fmtHora12(hh)})</option>`);
+    }
+  }
+  elHora.innerHTML = opts.join("");
+  if ([...elHora.options].some(o => o.value === prev)) {
+    elHora.value = prev;
+  } else {
+    elHora.value = "";
+  }
+}
+
 function initFiltrosFechaYHora() {
   const hoy = hoyEcuador();
   const max = sumarDias(hoy, 60);
@@ -763,18 +829,7 @@ function initFiltrosFechaYHora() {
   elFecha.min = hoy;
   elFecha.max = max;
   if (!elFecha.value || elFecha.value < hoy) elFecha.value = hoy;
-
-  const elHora = $("f-hora");
-  if (elHora.options.length <= 1) {
-    const opts = [`<option value="">Todas las horas disponibles</option>`];
-    for (let h = 7; h <= 21; h++) {
-      for (const m of ["00", "30"]) {
-        const hh = String(h).padStart(2, "0") + ":" + m;
-        opts.push(`<option value="${hh}">${hh}</option>`);
-      }
-    }
-    elHora.innerHTML = opts.join("");
-  }
+  actualizarOpcionesHora();
 }
 
 function actualizarFiltroProfesionales() {
@@ -802,7 +857,7 @@ function actualizarFiltroProfesionales() {
 $("f-esp").addEventListener("change", () => { actualizarFiltroProfesionales(); renderServiciosYHorarios(); });
 $("f-cat").addEventListener("change", () => { actualizarFiltroProfesionales(); renderServiciosYHorarios(); });
 $("f-prof").addEventListener("change", renderServiciosYHorarios);
-$("f-fecha").addEventListener("change", renderServiciosYHorarios);
+$("f-fecha").addEventListener("change", () => { actualizarOpcionesHora(); renderServiciosYHorarios(); });
 $("f-hora").addEventListener("change", renderServiciosYHorarios);
 
 function botonSlotHTML(srvId, slot, fecha, opts = {}) {
@@ -832,6 +887,8 @@ async function renderServiciosYHorarios() {
   const profSeleccionado = profId ? allProfesionales.find(x => x.id === profId) : null;
   const fecha = $("f-fecha").value || hoyEcuador();
   const horaDeseada = $("f-hora").value || "";
+  const esDomingo = diaSemanaDeFecha(fecha) === 0;
+  const rangoDiaTxt = esDomingo ? "10:00 AM a 6:00 PM" : "9:00 AM a 8:00 PM";
 
   const filtrados = allServicios.filter(s => {
     if (!s.disponible) return false;
@@ -852,8 +909,8 @@ async function renderServiciosYHorarios() {
     return;
   }
 
-  const resumenHora = horaDeseada ? ` a las ${horaDeseada}` : "";
-  say("srv-msg", `Disponibilidad para el ${fmtFecha(fecha)} (${fmtFechaCorta(fecha)})${resumenHora}. Selecciona una hora para reservar.`, "");
+  const resumenHora = horaDeseada ? ` a las ${horaDeseada} (${fmtHora12(horaDeseada)})` : "";
+  say("srv-msg", `Disponibilidad para el ${fmtFecha(fecha)} (${fmtFechaCorta(fecha)} · horario del local ${rangoDiaTxt})${resumenHora}. Selecciona una hora para agendar tu cita.`, "");
 
   grid.innerHTML = filtrados.map(s => `
     <article class="srv-card" id="srv-card-${s.id}">
@@ -903,7 +960,7 @@ async function renderServiciosYHorarios() {
 
       if (libreConElegido) {
         box.innerHTML = `
-          <div class="alert-box ok">Disponible con <strong>${esc(profSeleccionado.nombre)}</strong> el ${fmtFechaCorta(fecha)} a las <strong>${horaDeseada}</strong>.</div>
+          <div class="alert-box ok">Disponible con <strong>${esc(profSeleccionado.nombre)}</strong> el ${fmtFechaCorta(fecha)} a las <strong>${horaDeseada} (${fmtHora12(horaDeseada)})</strong>.</div>
           <div class="slots-list">${botonSlotHTML(s.id, libreConElegido, fecha)}</div>
         `;
       } else if (libresConOtros.length > 0) {
@@ -1024,7 +1081,7 @@ function abrirModalReserva(ds) {
   $("bm-srv").textContent = srv.nombre;
   $("bm-prof").textContent = ds.profNom;
   $("bm-fecha").textContent = `${fmtFecha(ds.fecha)} (${fmtFechaCorta(ds.fecha)})`;
-  $("bm-hora").textContent = `${fmtHora(ds.hi)} a ${fmtHora(ds.hf)}`;
+  $("bm-hora").textContent = `${fmtHora(ds.hi)} – ${fmtHora(ds.hf)} (${fmtHora12(ds.hi)} a ${fmtHora12(ds.hf)})`;
   $("bm-dur").textContent = `${srv.duracion_min} minutos`;
   $("bm-precio").textContent = `$${Number(srv.precio).toFixed(2)}`;
   say("bm-msg", "", "");
@@ -1107,7 +1164,7 @@ function renderCitaCard(c, modoAdmin) {
           <span class="badge ${badgeCls}" style="margin:0;text-transform:capitalize">${esc(c.estado)}</span>
         </div>
         <div style="margin-top:6px;font-size:.93rem">
-          <strong>${fmtFecha(c.fecha_local)} (${fmtFechaCorta(c.fecha_local)})</strong> · Hora exacta: <strong style="color:var(--gold2)">${fmtHora(c.hora_inicio_local)} – ${fmtHora(c.hora_fin_local)}</strong>
+          <strong>${fmtFecha(c.fecha_local)} (${fmtFechaCorta(c.fecha_local)})</strong> · Hora: <strong style="color:var(--gold2)">${fmtHora(c.hora_inicio_local)} – ${fmtHora(c.hora_fin_local)}</strong> (${fmtHora12(c.hora_inicio_local)})
         </div>
         <div style="margin-top:4px;font-size:.88rem;color:var(--mute)">
           Profesional: <strong>${esc(c.profesional_nombre)}</strong>
@@ -1131,7 +1188,9 @@ function construirGridHorarios(turnosProf = []) {
   cont.innerHTML = DIAS.map(dia => {
     const tDia = turnosProf.filter(t => Number(t.dia_semana) === dia.d).sort((a, b) => a.inicio.localeCompare(b.inicio));
     const activo = tDia.length > 0;
-    const t1 = tDia[0] || { inicio: "09:00", fin: "18:00" };
+    const defIni = dia.d === 0 ? "10:00" : "09:00";
+    const defFin = dia.d === 0 ? "18:00" : "20:00";
+    const t1 = tDia[0] || { inicio: defIni, fin: defFin };
     const t2 = tDia[1] || null;
     return `
       <div class="sched-day ${activo ? "" : "disabled"}" data-dia="${dia.d}">
@@ -1149,7 +1208,7 @@ function construirGridHorarios(turnosProf = []) {
           </label>
           <span class="t2-wrap" ${t2 ? "" : "hidden"}>
             de <input type="time" class="t2-ini" value="${t2 ? fmtHora(t2.inicio) : "14:00"}">
-            a <input type="time" class="t2-fin" value="${t2 ? fmtHora(t2.fin) : "18:00"}">
+            a <input type="time" class="t2-fin" value="${t2 ? fmtHora(t2.fin) : "20:00"}">
           </span>
         </div>
       </div>
@@ -1201,9 +1260,11 @@ function abrirFormProfesional(prof = null) {
     $("pf-cat-damas").checked = true;
     $("pf-cat-cab").checked = true;
     $("pf-activo").checked = true;
-    const defaultTurnos = [1, 2, 3, 4, 5, 6].map(d => ({
-      dia_semana: d, inicio: "09:00", fin: "18:00"
-    }));
+    // Horario oficial por defecto: Lunes a sábado 09:00-20:00, Domingos 10:00-18:00
+    const defaultTurnos = [
+      ...[1, 2, 3, 4, 5, 6].map(d => ({ dia_semana: d, inicio: "09:00", fin: "20:00" })),
+      { dia_semana: 0, inicio: "10:00", fin: "18:00" }
+    ];
     construirGridHorarios(defaultTurnos);
   } else {
     $("prof-form-title").textContent = "Editar profesional y horarios: " + prof.nombre;
@@ -1298,261 +1359,4 @@ $("prof-form").addEventListener("submit", async ev => {
         profesional_id: profId,
         dia_semana: t.dia_semana,
         inicio: t.inicio,
-        fin: t.fin
-      }));
-      const { error: insErr } = await sb.from("turnos").insert(filas);
-      if (insErr) throw insErr;
-    }
-
-    $("prof-form-card").hidden = true;
-    await cargarTodo();
-  } catch (err) {
-    say("pf-msg", "Error al guardar: " + (err.message || err), "bad");
-  }
-  $("pf-save").disabled = false;
-  $("pf-save").textContent = "Guardar profesional y horarios";
-});
-
-function resumenTurnos(profId) {
-  const tProf = allTurnos.filter(t => t.profesional_id === profId);
-  if (!tProf.length) return "Sin días de atención configurados.";
-  return DIAS.map(d => {
-    const slots = tProf.filter(t => Number(t.dia_semana) === d.d)
-      .sort((a, b) => a.inicio.localeCompare(b.inicio))
-      .map(t => `${fmtHora(t.inicio)}–${fmtHora(t.fin)}`);
-    return slots.length ? `<strong>${d.nom.slice(0, 3)}:</strong> ${slots.join(", ")}` : null;
-  }).filter(Boolean).join(" · ");
-}
-
-function renderEquipoAdmin() {
-  const list = $("prof-list");
-  if (!allProfesionales.length) {
-    list.innerHTML = `<div class="card"><p style="margin:0;color:var(--mute)">No hay profesionales registrados. Pulsa <strong>+ Añadir profesional</strong>.</p></div>`;
-    return;
-  }
-  list.innerHTML = allProfesionales.map(p => `
-    <article class="srv-card">
-      <div>
-        <div class="srv-head">
-          <div>
-            <h3 style="font-size:1.12rem">${esc(p.nombre)}</h3>
-            <div class="meta-row">
-              ${p.cargo ? `<span class="pill">${esc(p.cargo)}</span>` : ""}
-              <span class="pill">${ESP_LABEL[p.especialidad] || p.especialidad}</span>
-              <span class="pill">${(p.categorias || []).map(c => CAT_LABEL[c] || c).join(" y ")}</span>
-            </div>
-          </div>
-          <span class="badge ${p.activo ? "ok" : "off"}">${p.activo ? "Activo" : "Inactivo"}</span>
-        </div>
-        <p style="margin:12px 0 0;font-size:.86rem;color:var(--mute);line-height:1.55">
-          ${resumenTurnos(p.id)}
-        </p>
-      </div>
-      <div class="actions">
-        <button type="button" class="go sm" data-edit-prof="${p.id}">Editar nombre y horarios</button>
-        <button type="button" class="go ghost sm" data-toggle-prof="${p.id}">${p.activo ? "Desactivar" : "Activar"}</button>
-        <button type="button" class="danger" data-del-prof="${p.id}">Eliminar</button>
-      </div>
-    </article>
-  `).join("");
-
-  list.querySelectorAll("[data-edit-prof]").forEach(b => {
-    b.onclick = () => {
-      const p = allProfesionales.find(x => x.id === b.dataset.editProf);
-      if (p) abrirFormProfesional(p);
-    };
-  });
-  list.querySelectorAll("[data-toggle-prof]").forEach(b => {
-    b.onclick = async () => {
-      const p = allProfesionales.find(x => x.id === b.dataset.toggleProf);
-      if (!p) return;
-      await sb.from("profesionales").update({ activo: !p.activo }).eq("id", p.id);
-      await cargarTodo();
-    };
-  });
-  list.querySelectorAll("[data-del-prof]").forEach(b => {
-    b.onclick = async () => {
-      const p = allProfesionales.find(x => x.id === b.dataset.delProf);
-      if (!p) return;
-      if (!confirm(`¿Seguro que quieres eliminar a "${p.nombre}" y todos sus horarios de atención?`)) return;
-      const { error } = await sb.from("profesionales").delete().eq("id", p.id);
-      if (error) {
-        if (error.code === "23503") {
-          alert("Este profesional ya tiene citas registradas en el historial y no puede borrarse por completo. Márcalo como Inactivo para que no reciba nuevas reservas.");
-        } else {
-          alert("No se pudo eliminar: " + error.message);
-        }
-        return;
-      }
-      await cargarTodo();
-    };
-  });
-}
-
-/* ================= ADMIN: GESTIÓN DE SERVICIOS ================= */
-function abrirFormServicio(srv = null) {
-  $("srv-form-card").hidden = false;
-  say("sf-msg", "", "");
-  if (!srv) {
-    $("srv-form-title").textContent = "Nuevo servicio";
-    $("sf-id").value = "";
-    $("sf-nombre").value = "";
-    $("sf-esp").value = "barberia";
-    $("sf-cat").value = "caballeros";
-    $("sf-precio").value = "";
-    $("sf-dur").value = 30;
-    $("sf-desc").value = "";
-    $("sf-disp").checked = true;
-  } else {
-    $("srv-form-title").textContent = "Editar servicio: " + srv.nombre;
-    $("sf-id").value = srv.id;
-    $("sf-nombre").value = srv.nombre;
-    $("sf-esp").value = srv.especialidad;
-    $("sf-cat").value = srv.categoria;
-    $("sf-precio").value = srv.precio;
-    $("sf-dur").value = srv.duracion_min;
-    $("sf-desc").value = srv.descripcion || "";
-    $("sf-disp").checked = !!srv.disponible;
-  }
-  $("srv-form-card").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-$("btn-nuevo-srv").onclick = () => abrirFormServicio(null);
-$("sf-cancel").onclick = () => { $("srv-form-card").hidden = true; };
-
-$("srv-form").addEventListener("submit", async ev => {
-  ev.preventDefault();
-  const id = $("sf-id").value || null;
-  const payload = {
-    nombre: $("sf-nombre").value.trim(),
-    especialidad: $("sf-esp").value,
-    categoria: $("sf-cat").value,
-    precio: Number($("sf-precio").value),
-    duracion_min: Number($("sf-dur").value),
-    descripcion: $("sf-desc").value.trim() || null,
-    disponible: $("sf-disp").checked
-  };
-  if (!payload.nombre || payload.precio < 0 || payload.duracion_min < 15) {
-    say("sf-msg", "Completa nombre, precio válido y duración mínima de 15 minutos.", "bad");
-    return;
-  }
-  $("sf-save").disabled = true;
-  const { error } = id
-    ? await sb.from("servicios").update(payload).eq("id", id)
-    : await sb.from("servicios").insert(payload);
-  $("sf-save").disabled = false;
-  if (error) {
-    say("sf-msg", "Error al guardar servicio: " + error.message, "bad");
-    return;
-  }
-  $("srv-form-card").hidden = true;
-  await cargarTodo();
-});
-
-function renderServiciosAdmin() {
-  const list = $("srv-admin-list");
-  if (!allServicios.length) {
-    list.innerHTML = `<div class="card"><p style="margin:0;color:var(--mute)">Aún no hay servicios creados.</p></div>`;
-    return;
-  }
-  list.innerHTML = allServicios.map(s => `
-    <article class="srv-card">
-      <div>
-        <div class="srv-head">
-          <div>
-            <h3 style="font-size:1.1rem">${esc(s.nombre)}</h3>
-            <div class="meta-row">
-              <span class="pill">${ESP_LABEL[s.especialidad] || s.especialidad}</span>
-              <span class="pill">${CAT_LABEL[s.categoria] || s.categoria}</span>
-              <span class="pill">${s.duracion_min} min</span>
-              <span class="pill">${s.disponible ? "Visible" : "Oculto"}</span>
-            </div>
-          </div>
-          <div class="price">$${Number(s.precio).toFixed(2)}</div>
-        </div>
-        ${s.descripcion ? `<p style="margin:10px 0 0;font-size:.88rem;color:var(--mute)">${esc(s.descripcion)}</p>` : ""}
-      </div>
-      <div class="actions">
-        <button type="button" class="go sm" data-edit-srv="${s.id}">Editar</button>
-        <button type="button" class="danger" data-del-srv="${s.id}">Eliminar</button>
-      </div>
-    </article>
-  `).join("");
-
-  list.querySelectorAll("[data-edit-srv]").forEach(b => {
-    b.onclick = () => {
-      const s = allServicios.find(x => x.id === b.dataset.editSrv);
-      if (s) abrirFormServicio(s);
-    };
-  });
-  list.querySelectorAll("[data-del-srv]").forEach(b => {
-    b.onclick = async () => {
-      const s = allServicios.find(x => x.id === b.dataset.delSrv);
-      if (!s || !confirm(`¿Eliminar el servicio "${s.nombre}"?`)) return;
-      const { error } = await sb.from("servicios").delete().eq("id", s.id);
-      if (error) {
-        alert("No se puede eliminar porque tiene citas asociadas. Edítalo y desmarca 'Disponible para reservar'.");
-        return;
-      }
-      await cargarTodo();
-    };
-  });
-}
-
-function esc(str) {
-  return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-}
-
-/* ================= SESIÓN ================= */
-async function render(session) {
-  currentUser = session ? session.user : null;
-  const logged = !!currentUser;
-  document.body.classList.toggle("logged", logged);
-  $("tabs").hidden = logged;
-  $("panel").hidden = !logged;
-
-  if (!logged) {
-    isAdmin = false;
-    $("wm").hidden = true;
-    showAuthTab("login");
-    return;
-  }
-
-  $("pane-login").hidden = true;
-  $("pane-reg").hidden = true;
-  $("wm").hidden = !fromMail;
-
-  const meta = currentUser.user_metadata || {};
-  let nombre = meta.nombre || meta.display_name || meta.usuario || currentUser.email;
-  let notif = null;
-
-  try {
-    const [{ data: perf }, { data: adm }] = await Promise.all([
-      sb.from("perfiles").select("*").eq("id", currentUser.id).maybeSingle(),
-      sb.rpc("soy_admin")
-    ]);
-    if (perf) {
-      nombre = perf.nombre || perf.usuario || nombre;
-      notif = perf.notificaciones;
-    }
-    isAdmin = adm === true;
-  } catch (e) {
-    isAdmin = false;
-  }
-
-  $("wt").innerHTML = `${esc("Hola, " + nombre)}${isAdmin ? `<span class="badge">Administrador</span>` : ""}`;
-  $("wn").textContent = notif === null ? "" : (notif ? "Avisos de citas activos en " + currentUser.email + "." : "Notificaciones por correo desactivadas.");
-  document.querySelectorAll(".admin-only").forEach(el => {
-    if (!el.classList.contains("dash-view")) el.hidden = !isAdmin;
-  });
-
-  if (fromMail) history.replaceState(null, "", location.pathname);
-  initFiltrosFechaYHora();
-  await cargarTodo();
-}
-
-sb.auth.onAuthStateChange((_ev, session) => { setTimeout(() => render(session), 0); });
-$("out").onclick = () => sb.auth.signOut();
-</script>
-</body>
-</html>
+        fin: t
