@@ -83,6 +83,15 @@ button.small{padding:10px 16px;font-size:.95rem}
 .sform h3{margin:0}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:820px){body.app .brand{padding:10px 16px}body.app .brand img.logo{width:44px;height:44px}.row{grid-template-columns:1fr}}
+input[type=date]{width:100%;padding:13px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;color-scheme:dark}
+@media (prefers-color-scheme:light){input[type=date]{color-scheme:light}}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.filters label{font-size:.9rem}
+.slots{display:grid;gap:8px}
+.slotrow strong{display:block;font-size:.85rem;color:var(--ink);margin-bottom:4px}
+.slotlist{display:flex;flex-wrap:wrap;gap:6px}
+.slot{padding:3px 10px;border:1px solid var(--gold);border-radius:8px;color:var(--gold2);font-size:.9rem}
+@media (max-width:820px){.filters{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -173,6 +182,12 @@ button.small{padding:10px 16px;font-size:.95rem}
     </div>
     <h3>Servicios</h3>
     <div class="chips" id="chips"></div>
+    <div class="filters">
+      <div class="f"><label for="fc">Categoría</label><select id="fc"><option value="todas">Damas y caballeros</option><option value="damas">Damas</option><option value="caballeros">Caballeros</option></select></div>
+      <div class="f"><label for="fp">Profesional</label><select id="fp"><option value="">Todos</option></select></div>
+      <div class="f"><label for="ff">Fecha</label><input id="ff" type="date"></div>
+    </div>
+    <div class="hint" id="fh"></div>
     <div class="grid" id="lista"></div>
     <div class="hint" id="sh" role="alert"></div>
   </section>
@@ -320,7 +335,7 @@ async function render(session){
   }catch(e){}
   $("wt").textContent="Hola, "+nombre;
   $("wn").textContent=notif===null?"":(notif?"Recibirás avisos de tus citas en "+session.user.email+".":"Tienes las notificaciones por correo desactivadas.");
-  $("adm").hidden=!esAdmin;$("wr").hidden=!esAdmin;cargarServicios();
+  $("adm").hidden=!esAdmin;$("wr").hidden=!esAdmin;cargarProfesionales().then(cargarServicios);
   if(fromMail)history.replaceState(null,"",location.pathname);
 }
 sb.auth.onAuthStateChange((_ev,session)=>{setTimeout(()=>render(session),0)});
@@ -339,10 +354,18 @@ function pintarChips(){
     b.onclick=()=>{filtro=k;pintarChips();pintarLista()};box.appendChild(b);
   });
 }
+let profesionales=[],filtroCat="todas",filtroProf="",fecha="",slots={},reqId=0;
+const compat=(p,s)=>p.especialidad===s.especialidad&&(p.categorias||[]).includes(s.categoria);
+const hh=t=>String(t).slice(0,5);
+
+function visibles(){
+  const prof=profesionales.find(p=>p.id===filtroProf);
+  return servicios.filter(s=>(filtro==="todos"||s.especialidad===filtro)&&(filtroCat==="todas"||s.categoria===filtroCat)&&(!prof||compat(prof,s))&&(!fecha||(slots[s.id]||[]).length>0));
+}
 function pintarLista(){
   const box=$("lista");box.textContent="";
-  const l=servicios.filter(s=>filtro==="todos"||s.especialidad===filtro);
-  if(!l.length){box.appendChild(mk("p","",servicios.length?"No hay servicios en esta especialidad.":"Aún no hay servicios publicados."));return}
+  const l=visibles();
+  if(!l.length){box.appendChild(mk("p","",!servicios.length?"Aún no hay servicios publicados.":fecha?"No hay horarios libres ese día con estos filtros. Prueba otra fecha.":"No hay servicios con estos filtros."));return}
   l.forEach(s=>{
     const c=mk("article","card"+(s.disponible?"":" off"));
     c.appendChild(mk("h4","",s.nombre));
@@ -351,6 +374,15 @@ function pintarLista(){
     const meta=mk("div","meta");
     meta.append(mk("strong","","$"+Number(s.precio).toFixed(2)),mk("span","",dur(s.duracion_min)),mk("span","badge "+(s.disponible?"yes":"no"),s.disponible?"Disponible":"No disponible"));
     c.appendChild(meta);
+    if(fecha){
+      const g={};(slots[s.id]||[]).forEach(x=>{(g[x.prof_nombre]=g[x.prof_nombre]||[]).push(hh(x.hora_inicio))});
+      const w=mk("div","slots");
+      Object.entries(g).forEach(([n,hs])=>{
+        const r=mk("div","slotrow"),lst=mk("div","slotlist");
+        r.appendChild(mk("strong","",n));hs.forEach(x=>lst.appendChild(mk("span","slot",x)));r.appendChild(lst);w.appendChild(r);
+      });
+      c.appendChild(w);
+    }
     if(esAdmin){
       const a=mk("div","acts");
       const e=mk("button","link","Editar");e.type="button";e.onclick=()=>abrirForm(s);
@@ -360,11 +392,34 @@ function pintarLista(){
     box.appendChild(c);
   });
 }
+async function cargarHorarios(){
+  const mi=++reqId;slots={};
+  if(!fecha){say("fh","Elige una fecha para ver los horarios libres de cada servicio.");pintarLista();return}
+  say("fh","Buscando horarios…");
+  const activos=servicios.filter(s=>s.disponible);
+  const res=await Promise.all(activos.map(s=>sb.rpc("horarios_disponibles",{p_servicio:s.id,p_fecha:fecha,p_profesional:filtroProf||null})));
+  if(mi!==reqId)return; // el cliente cambió los filtros mientras tanto
+  let fallo=false;
+  res.forEach((r,i)=>{if(r.error)fallo=true;else slots[activos[i].id]=r.data||[]});
+  say("fh",fallo?"No pudimos consultar todos los horarios. Intenta de nuevo.":"Solo se muestran los horarios libres que caben dentro del turno de cada profesional.",fallo?"bad":"");
+  pintarLista();
+}
+async function cargarProfesionales(){
+  const {data}=await sb.from("profesionales").select("id,nombre,especialidad,categorias").eq("activo",true).order("nombre");
+  profesionales=data||[];
+  const sel=$("fp");sel.textContent="";sel.appendChild(new Option("Todos",""));
+  profesionales.forEach(p=>sel.appendChild(new Option(p.nombre+" · "+ESP[p.especialidad],p.id)));
+  sel.value=profesionales.some(p=>p.id===filtroProf)?filtroProf:"";filtroProf=sel.value;
+}
 async function cargarServicios(){
   const {data,error}=await sb.from("servicios").select("*").order("especialidad").order("nombre");
   if(error){say("sh","No pudimos cargar los servicios.","bad");return}
-  say("sh","");servicios=data||[];pintarChips();pintarLista();
+  say("sh","");servicios=data||[];pintarChips();await cargarHorarios();
 }
+$("fc").onchange=()=>{filtroCat=$("fc").value;pintarLista()};
+$("fp").onchange=()=>{filtroProf=$("fp").value;cargarHorarios()};
+$("ff").onchange=()=>{fecha=$("ff").value;cargarHorarios()};
+{const d=new Date(),f=x=>x.toLocaleDateString("en-CA");$("ff").min=f(d);$("ff").max=f(new Date(d.getTime()+60*864e5))}
 function abrirForm(s){
   editId=s?s.id:null;
   $("sft").textContent=s?"Editar servicio":"Nuevo servicio";
